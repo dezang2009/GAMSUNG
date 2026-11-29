@@ -1,78 +1,118 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultState, expForNext, addExp, heroStats, stageStatus, currentStage, applyBattleResult, loadState, saveState, SAVE_KEY } from '../js/game/progress.js';
-import { stageById, ZONES, MAX_LEVEL } from '../js/data/stages.js';
+import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY } from '../js/game/progress.js';
+import { createBattle, act } from '../js/game/battle.js';
+import { stageById, ZONES } from '../js/data/stages.js';
 
-const win = (items = {}, stars = 3) => ({ over: 'win', stars, items });
+const winBattle = (state, stageId, { alive = true } = {}) => {
+  const stage = stageById(stageId);
+  const b = createBattle({ team: state.team, chars: state.chars, stage, items: state.items, rank: state.rank, seed: 3 });
+  b.enemy.hp = 1;
+  act(b, { type: 'attack', judge: 'good' });
+  assert.equal(b.over, 'win'); void alive;
+  return { stage, b };
+};
+const clear = (s, id, rng) => { const { stage, b } = winBattle(s, id); return applyBattleResult(s, stage, b, rng); };
+const storage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), m }; };
 
-test('레벨업: 경험치가 넘치면 여러 레벨이 오르고 만렙에서 멈춘다', () => {
+test('1층 첫 클리어: 전원 경험치, 월급, 동료 획득', () => {
   const s = defaultState();
-  assert.deepEqual(addExp(s, expForNext(1) + expForNext(2)), [2, 3]);
-  assert.equal(s.level, 3);
-  addExp(s, 999999);
-  assert.equal(s.level, MAX_LEVEL);
-  assert.ok(s.exp < expForNext(MAX_LEVEL));
+  const r = clear(s, 'sales-1');
+  assert.equal(r.firstClear, true);
+  assert.equal(r.newAlly, 'parkminsu');
+  assert.ok(s.chars.parkminsu);
+  assert.equal(s.team.slots[1], 'parkminsu'); // 빈 칸에 자동 배치
+  assert.equal(r.chars.length, 1);
+  assert.equal(r.chars[0].gain, stageById('sales-1').exp);
+  assert.ok(s.gold > 0);
 });
 
-test('능력치는 레벨과 직급에 따라 오른다', () => {
-  const a = heroStats(1, 'staff'), b = heroStats(5, 'staff'), c = heroStats(5, 'assoc');
-  assert.ok(b.atk > a.atk && b.hp > a.hp);
-  assert.ok(c.hp > b.hp && c.def > b.def);
+test('복습은 절반 보상, 동료는 다시 안 준다', () => {
+  const s = defaultState();
+  clear(s, 'sales-1');
+  const again = clear(s, 'sales-1', () => 0);
+  assert.equal(again.exp, Math.round(stageById('sales-1').exp / 2));
+  assert.equal(again.newAlly, null);
+  assert.equal(again.chars.length, 2); // 두 명 모두 경험치
+});
+
+test('경험치는 출전한 파티 전원이 같은 양을 받고 레벨업한다', () => {
+  const s = defaultState();
+  clear(s, 'sales-1');
+  s.chars.parkminsu.exp = expForNext(s.chars.parkminsu.lv) - 1;
+  const r = clear(s, 'sales-1', () => 0);
+  assert.ok(r.chars.every((c) => c.gain === r.exp));
+  assert.ok(s.chars.parkminsu.lv >= 2);
+});
+
+test('쓴 아이템은 인벤토리에서 빠진다', () => {
+  const s = defaultState();
+  s.team.slots[0] = 'kimjihun';
+  const stage = stageById('sales-1');
+  const b = createBattle({ team: s.team, chars: s.chars, stage, items: s.items, seed: 1 });
+  b.members[0].hp = 10;
+  act(b, { type: 'item', id: 'coffee', target: 0 });
+  b.enemy.hp = 1; act(b, { type: 'attack', judge: 'good' });
+  applyBattleResult(s, stage, b, () => 1);
+  assert.equal(s.items.coffee, 4); // 3 - 1 사용 + 첫 클리어 드랍 2
 });
 
 test('스테이지는 순서대로 열린다', () => {
   const s = defaultState();
   const [s1, s2] = ZONES[0].stages;
-  assert.equal(stageStatus(s, s1), 'available');
   assert.equal(stageStatus(s, s2), 'locked');
-  applyBattleResult(s, s1, win());
+  clear(s, 'sales-1');
   assert.equal(stageStatus(s, s1), 'cleared');
   assert.equal(stageStatus(s, s2), 'available');
   assert.equal(currentStage(s).id, 'sales-2');
 });
 
-test('첫 클리어는 전액, 복습은 절반 보상', () => {
+test('5층을 처음 이기면 대리 승진, 기획팀 개방, 동료 획득', () => {
   const s = defaultState();
-  const st = stageById('sales-1');
-  const first = applyBattleResult(s, st, win());
-  assert.equal(first.exp, st.exp);
-  assert.equal(first.gold, st.pay);
-  assert.equal(first.items.coffee, 2);
-  const again = applyBattleResult(s, st, win(), () => 0);
-  assert.equal(again.exp, Math.round(st.exp / 2));
-  assert.equal(again.firstClear, false);
-});
-
-test('패배와 도망은 보상이 없고 남은 아이템만 반영', () => {
-  const s = defaultState();
-  const r = applyBattleResult(s, stageById('sales-1'), { over: 'lose', items: { coffee: 0, tonic: 2 } });
-  assert.equal(r.exp, 0);
-  assert.equal(s.gold, 0);
-  assert.equal(s.items.coffee, 0);
-  assert.equal(Object.keys(s.cleared).length, 0);
-});
-
-test('5층 시험관을 처음 이기면 대리로 승진하고 기획팀이 열린다', () => {
-  const s = defaultState();
-  for (const st of ZONES[0].stages.slice(0, 4)) applyBattleResult(s, st, win());
+  for (const id of ['sales-1', 'sales-2', 'sales-3', 'sales-4']) clear(s, id);
   assert.equal(s.rank, 'staff');
-  const r = applyBattleResult(s, stageById('sales-5'), win());
+  const r = clear(s, 'sales-5');
   assert.equal(r.promoted, true);
   assert.equal(s.rank, 'assoc');
   assert.equal(s.unlocked.planning, true);
-  const r2 = applyBattleResult(s, stageById('sales-5'), win(), () => 1);
-  assert.equal(r2.promoted, false);
+  assert.equal(r.newAlly, 'leedohyun');
 });
 
-test('저장과 불러오기, 깨진 저장은 기본값', () => {
-  const store = new Map();
-  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+test('편성 정리: 없는 캐릭터 제거, 중복 제거, 리더 보정, 아이템 2종 제한', () => {
   const s = defaultState();
-  s.gold = 1234; s.theme = 'light';
-  saveState(storage, s);
-  assert.equal(loadState(storage).gold, 1234);
-  assert.equal(loadState(storage).theme, 'light');
-  store.set(SAVE_KEY, '{깨짐');
-  assert.equal(loadState(storage).gold, 0);
+  const t = normalizeTeam(s, { slots: ['kimjihun', 'kimjihun', 'ghost', null, null, null], leader: 'ghost', items: ['coffee', 'tonic', 'vitamin'] });
+  assert.deepEqual(t.slots, ['kimjihun', null, null, null, null, null]);
+  assert.equal(t.leader, 'kimjihun');
+  assert.equal(t.items.length, 2);
+  assert.equal(grantAlly(s, 'ghost'), false);
+});
+
+test('팀 전투력은 한 턴에 나오는 조의 평균', () => {
+  const s = defaultState();
+  const solo = teamPower(s);
+  clear(s, 'sales-1');
+  assert.ok(teamPower(s) > solo);
+});
+
+test('저장/불러오기, 깨진 저장은 기본값', () => {
+  const st = storage();
+  const s = defaultState(); s.gold = 1234; s.theme = 'light';
+  saveState(st, s);
+  assert.equal(loadState(st).gold, 1234);
+  st.m.set(SAVE_KEY, '{깨짐');
+  assert.equal(loadState(st).gold, 0);
   assert.equal(loadState(null).gold, 0);
+});
+
+test('v1 저장 이전: 레벨/월급/클리어 유지, 깬 층의 동료를 받는다', () => {
+  const st = storage();
+  st.m.set('gamsung.save.v1', JSON.stringify({ v: 1, theme: 'light', level: 8, exp: 12, rank: 'assoc', gold: 22700, items: { coffee: 5, tonic: 2 },
+    cleared: Object.fromEntries(ZONES[0].stages.map((x) => [x.id, { stars: 2, count: 1 }])), unlocked: { planning: true }, selected: 'sales-5' }));
+  const s = loadState(st);
+  assert.equal(s.v, 2);
+  assert.equal(s.chars.kimjihun.lv, 8);
+  assert.equal(s.rank, 'assoc'); assert.equal(s.gold, 22700); assert.equal(s.theme, 'light');
+  for (const id of ['parkminsu', 'choisujin', 'kangjunho', 'hannari', 'leedohyun']) assert.ok(s.chars[id], id);
+  assert.equal(s.team.slots.filter(Boolean).length, 6);
+  assert.equal(migrateV1({ v: 1 }).chars.kimjihun.lv, 1);
 });
