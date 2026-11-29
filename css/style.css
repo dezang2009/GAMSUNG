@@ -88,7 +88,7 @@ img{-webkit-user-drag:none;user-select:none}
 .h-name{font-size:32px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .meta-row{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mu)}
 .meta-row .hl{color:var(--ac);font-weight:600}
-.status-card{margin:0 12px;padding:10px 14px;display:flex;align-items:center;gap:14px}
+.status-card{margin:0 14px 22px;padding:12px 16px;display:flex;align-items:center;gap:14px}
 .status-card img{width:42px;height:76px;object-fit:contain;flex:none}
 .status-card .rows{flex:1;display:flex;flex-direction:column;gap:10px}
 .cta-row{padding:12px 12px 12px;display:flex;gap:10px}
@@ -483,3 +483,49 @@ img{-webkit-user-drag:none;user-select:none}
 .cc-pw{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mu)}.cc-pw b{font-size:20px;color:var(--ac)}
 .hhlist{display:flex;flex-direction:column;gap:6px}
 .opt.hh.final b{color:var(--ac)}
+
+/* ---- 주사위 전투 ---- */
+.chips .nextchip{display:inline-flex;align-items:center;gap:4px;padding-right:8px}
+.nextchip img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid var(--ln)}
+.dice-wrap{padding:8px 14px 0;display:flex;flex-direction:column;gap:6px}
+.dice-tray{display:flex;justify-content:center;gap:14px;perspective:600px;min-height:78px}
+.die{position:relative;width:68px;height:68px;border-radius:14px;touch-action:none;padding:0;transition:transform .15s,filter .15s,opacity .15s}
+.die .cube{display:block;width:100%;height:100%;border-radius:14px;background:linear-gradient(145deg,#fff,#e6dfce);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 6px 12px rgba(0,0,0,.45);padding:9px}
+.pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%}
+.pips i{align-self:center;justify-self:center;width:11px;height:11px;border-radius:50%}
+.pips i.on{background:#2a1d10;box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+.die:active:not(.rolling){transform:scale(.94)}
+.die.sel{transform:translateY(-8px)}.die.sel .cube{box-shadow:0 0 0 3px var(--ac),0 10px 16px rgba(0,0,0,.5)}
+.die.used{opacity:.35;filter:grayscale(.6)}
+.die.lifted{opacity:.25}
+.dice-tray.triple .cube{background:linear-gradient(145deg,#fff6d6,#f0c85a);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 0 18px rgba(240,184,76,.7)}
+.die.rolling{animation:dieroll var(--dur) cubic-bezier(.25,.8,.35,1) var(--dl) both}
+@keyframes dieroll{
+  0%{opacity:0;transform:translate3d(calc(var(--tw)*-90px),90px,0) rotate3d(1,1,.4,0deg) scale(.5)}
+  30%{opacity:1;transform:translate3d(calc(var(--tw)*-30px),-26px,0) rotate3d(1,.7,.3,420deg) scale(1.12)}
+  55%{transform:translate3d(calc(var(--tw)*10px),0,0) rotate3d(.6,1,.2,700deg) scale(.98)}
+  75%{transform:translate3d(0,-12px,0) rotate3d(.3,1,0,860deg) scale(1.04)}
+  90%{transform:translate3d(0,0,0) rotate3d(0,1,0,960deg) scale(.99)}
+  100%{transform:none}}
+.dice-tip{font-size:11px;color:var(--mu);text-align:center;min-height:15px}
+.dice-tray.triple+.dice-tip{color:var(--ac);font-weight:700}
+.dice-act{display:flex;gap:8px}.dice-act .btn,.dice-act .btn2{min-height:46px;flex:1}.dice-act .btn{flex:1.6}
+.fcard{touch-action:none;cursor:grab}
+.fcard.has{border-color:var(--ac)}
+.fcard .tag2.ok{background:var(--btn);color:var(--btnt)}
+.fcard.drop{border:2px dashed var(--ac);transform:scale(1.04);box-shadow:0 0 0 3px rgba(230,203,140,.3)}
+.fcard.lifted{opacity:.35}
+.fcard.swapped{animation:pop .3s ease}
+.fcard .mini{position:absolute;right:5px;bottom:34px;width:30px;height:30px}
+.die-s{display:inline-block;width:34px;height:34px;border-radius:8px;background:linear-gradient(145deg,#fff,#e6dfce);padding:4px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.die-s .pips i{width:6px;height:6px}
+.fcard .mini.die-s{width:30px;height:30px;padding:3px}.fcard .mini .pips i{width:5px;height:5px}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 12px 24px rgba(0,0,0,.55)}
+.ghost.die .cube{box-shadow:0 14px 22px rgba(0,0,0,.55)}
+.float.face{color:var(--ac);font-size:20px}
+.face{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--pn)}
+.face b{font-size:13px;display:block}.face small{font-size:11px;color:var(--mu);line-height:1.35}
+.face.cur{border-color:var(--ac);background:var(--sel)}
+.bench .items{display:flex;gap:6px;min-width:0}
+.bench .itbtn{min-height:44px;flex:none;padding:0 10px}
+.bench .pill{padding:0 12px}

@@ -9,7 +9,7 @@ export const MAX_LEVEL = LEVEL_CAP[LEVEL_CAP.length - 1];
 // 부서별 리더 버프: 리더와 같은 부서인 파티원 전원에게 적용된다.
 export const DEPTS = {
   영업: { id: '영업', buff: { atkPct: 12 }, text: '같은 부서 공격력 +12%' },
-  기획: { id: '기획', buff: { crit: 8, zone: 15 }, text: '같은 부서 치명타 +8%, 게이지 구간 +15%' },
+  기획: { id: '기획', buff: { crit: 12 }, text: '같은 부서 치명타 +12%' },
   데이터: { id: '데이터', buff: { ignoreDef: 15 }, text: '같은 부서 적 방어 15% 무시' },
   디자인: { id: '디자인', buff: { dodge: 10 }, text: '같은 부서 회피 +10%' },
   총무: { id: '총무', buff: { hpPct: 12, defPct: 10 }, text: '같은 부서 최대 HP +12%, 방어력 +10%' },
@@ -22,8 +22,8 @@ export const TRAITS = {
   achiever: { name: '성과주의', cat: '공격', desc: '치명타 확률 +8%' },
   grit: { name: '패기', cat: '공격', desc: '그 턴에 가장 먼저 공격하면 피해 +15%' },
   rival: { name: '승부욕', cat: '공격', desc: 'HP 50% 이하일 때 공격력 +15%' },
-  meticulous: { name: '꼼꼼함', cat: '공격', desc: '게이지 성공 구간이 20% 넓어짐' },
-  focus: { name: '집중력', cat: '공격', desc: '완벽 판정 피해 +20%p' },
+  meticulous: { name: '꼼꼼함', cat: '공격', desc: '치명타 확률 +5%' },
+  focus: { name: '집중력', cat: '공격', desc: '주사위 눈 6의 공격 피해 +20%p' },
   analyst: { name: '분석력', cat: '공격', desc: '적 방어력 10% 무시' },
   flow: { name: '몰입', cat: '공격', desc: '연속 공격마다 피해 +5% (최대 3회)' },
   // 방어
@@ -41,12 +41,12 @@ export const TRAITS = {
   cheer: { name: '격려', cat: '지원', desc: '교대로 들어오는 턴에 공격력 +10%' },
   tidy: { name: '정리정돈', cat: '지원', desc: '아이템을 쓴 뒤 다음 공격 +10%' },
   rapport: { name: '소통', cat: '지원', desc: '받는 피해 −4%' },
-  habit: { name: '보고 습관', cat: '지원', desc: '전투의 첫 공격에서 게이지 구간 +30%' },
+  habit: { name: '보고 습관', cat: '지원', desc: '전투의 첫 공격 치명타 확률 +10%' },
   loyalty: { name: '의리', cat: '지원', desc: '이웃이 쓰러지면 공격력 +20%' },
   firstaid: { name: '응급처치', cat: '지원', desc: '아이템으로 회복할 때 이웃도 회복량의 20% 회복' },
   // 특수
   humor: { name: '유머', cat: '특수', desc: '적에게 받는 피해 −5%' },
-  sense: { name: '센스', cat: '특수', desc: '게이지가 20% 천천히 움직임' },
+  sense: { name: '센스', cat: '특수', desc: '회피 확률 +6%' },
   ambition: { name: '야망', cat: '특수', desc: '승리 경험치 +10%' },
   thrift: { name: '절약', cat: '특수', desc: '승리 월급 +10%' },
   lucky: { name: '행운', cat: '특수', desc: '승리 시 커피를 추가로 얻을 확률 50%' },

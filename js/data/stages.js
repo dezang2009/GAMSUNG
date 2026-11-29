@@ -218,5 +218,9 @@ export const EVENT_STAGES = [
   ...Object.values(CHARS).flatMap((c) => [yearStage(c, 'normal'), yearStage(c, 'hard')]),
   ...HH_STAGES,
 ];
+// 밸런스: 메인 스테이지 3층부터는 동료가 모인 뒤의 파티 기준으로 체력·공격을 한 번 더 올린다.
+// (헤드헌터·연말결산 능력치는 위에서 이미 원본 값으로 계산해 두었으므로 영향받지 않는다)
+for (const st of ALL_STAGES) if (st.floor >= 3) { st.hp = Math.round(st.hp * 1.3); st.atk = Math.round(st.atk * 1.25); }
+
 export const EVENT_UNLOCK_STAGE = 'sales-1'; // 이 스테이지를 깨면 이벤트가 열린다
 export const stageById = (id) => ALL_STAGES.find((s) => s.id === id) ?? EVENT_STAGES.find((s) => s.id === id);

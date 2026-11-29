@@ -5,8 +5,8 @@ import { playBars } from './ui/anim.js';
 import { HERO_ID, CHARS } from './data/characters.js';
 import { stageById } from './data/stages.js';
 import {
-  homeScreen, stageScreen, characterScreen, monsterScreen, bagScreen, companyScreen, formationScreen, resultScreen,
-  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet, trainScreen, promoteScreen, yearSheet, hhSheet, charCardSheet,
+  homeScreen, stageScreen, characterScreen, monsterScreen, bagScreen, formationScreen, resultScreen,
+  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet, trainScreen, promoteScreen, yearSheet, hhSheet, hhHubSheet, yearHubSheet, charCardSheet,
 } from './ui/screens.js';
 import { BattleView } from './ui/battleView.js';
 import { openOverlay, closeOverlay, toast } from './ui/modal.js';
@@ -24,9 +24,9 @@ const ctx = { state, ui, save: () => saveState(storage, state), go, startBattle,
 
 const SCREENS = {
   home: homeScreen, stage: stageScreen, character: characterScreen, monster: monsterScreen,
-  bag: bagScreen, company: companyScreen, train: trainScreen, promote: promoteScreen, formation: formationScreen, result: resultScreen,
+  bag: bagScreen, train: trainScreen, promote: promoteScreen, formation: formationScreen, result: resultScreen,
 };
-const NAV_SCREENS = new Set(['home', 'stage', 'character', 'bag', 'company']);
+const NAV_SCREENS = new Set(['home', 'stage', 'character', 'bag']);
 
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
@@ -34,7 +34,7 @@ function applyTheme() {
 }
 
 // 화면 전환 방향: 하위 화면으로 들어가면 오른쪽에서, 돌아오면 왼쪽에서, 탭 이동은 페이드+살짝 이동
-const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, company: 0, monster: 1, formation: 1, train: 1, promote: 1, battle: 2, result: 3 };
+const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, monster: 1, formation: 1, train: 1, promote: 1, battle: 2, result: 3 };
 let enterAnim = null;
 let navShown = null;
 function render() {
@@ -107,13 +107,7 @@ function resetGame() {
 function refreshForm() { render(); }
 const afterFormChange = () => { ui.form = normalizeTeam(state, ui.form); };
 
-const BATTLE_ACTS = new Set(['b-stop', 'b-item', 'b-item-target', 'b-auto', 'b-speed', 'b-flee', 'b-flee-ok']);
-
-// 게이지는 터치한 순간에 멈춰야 하므로 pointerdown으로 받는다.
-app.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('[data-act="b-stop"]');
-  if (el && !el.disabled && battle && ui.screen === 'battle') { e.preventDefault(); battle.handle('b-stop', el); }
-});
+const BATTLE_ACTS = new Set(['b-decide', 'b-autoassign', 'b-item', 'b-item-target', 'b-auto', 'b-speed', 'b-flee', 'b-flee-ok']);
 
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
@@ -121,7 +115,6 @@ app.addEventListener('click', (e) => {
   const act = el.dataset.act;
 
   if (BATTLE_ACTS.has(act) && battle) {
-    if (act === 'b-stop') return; // pointerdown에서 처리
     battle.handle(act, el);
     return;
   }
@@ -159,6 +152,8 @@ app.addEventListener('click', (e) => {
     }
     case 'pick-char': ui.charId = el.dataset.id; ui.expAnim = null; ui.cardMenu = false; openOverlay(charCardSheet(ctx, ui.charId, false)); break;
     case 'card-growth': ui.cardMenu = !ui.cardMenu; openOverlay(charCardSheet(ctx, el.dataset.id, ui.cardMenu)); break;
+    case 'hh-hub': openOverlay(hhHubSheet(ctx)); break;
+    case 'year-hub': openOverlay(yearHubSheet(ctx)); break;
     case 'hh-pick': openOverlay(hhSheet(ctx, el.dataset.char)); break;
     case 'bag-item': openOverlay(bagItemSheet(ctx, el.dataset.key)); break;
     case 'use-growth': {

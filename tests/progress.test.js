@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY, isStageUnlocked, charView, promoteChar, useGrowthItem, addExpTo, trainChar, maxCounts, growthExp, expToCap } from '../js/game/progress.js';
-import { createBattle, act } from '../js/game/battle.js';
+import { createBattle, act, resolveTurn, autoAssign } from '../js/game/battle.js';
 import { stageById, ZONES } from '../js/data/stages.js';
 
 const winBattle = (state, stageId, { alive = true } = {}) => {
   const stage = stageById(stageId);
   const b = createBattle({ team: state.team, chars: state.chars, stage, items: state.items, rank: state.rank, seed: 3 });
   b.enemy.hp = 1;
-  act(b, { type: 'attack', judge: 'good' });
+  b.dice = [2, 3, 4]; b.tripleNow = false; resolveTurn(b, autoAssign(b));
   assert.equal(b.over, 'win'); void alive;
   return { stage, b };
 };
@@ -51,7 +51,7 @@ test('쓴 아이템은 인벤토리에서 빠진다', () => {
   const b = createBattle({ team: s.team, chars: s.chars, stage, items: s.items, seed: 1 });
   b.members[0].hp = 10;
   act(b, { type: 'item', id: 'sleeppill', target: 0 });
-  b.enemy.hp = 1; act(b, { type: 'attack', judge: 'good' });
+  b.enemy.hp = 1; b.dice = [2, 3, 4]; b.tripleNow = false; resolveTurn(b, autoAssign(b));
   applyBattleResult(s, stage, b, () => 1);
   assert.equal(s.items.sleeppill, 1); // 2 - 1 사용 (rng=1이라 드랍 없음)
 });

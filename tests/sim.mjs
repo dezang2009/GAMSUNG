@@ -1,72 +1,43 @@
-// 밸런스 시뮬레이션: 동료 보상까지 모델링한 캠페인. 판정 분포(완벽/좋음/실패)를 바꿔 가며 확인한다.
-// 사용: node tests/sim.mjs [횟수]
-import { ZONES } from '../js/data/stages.js';
-import { createBattle, act, autoChoose, actor } from '../js/game/battle.js';
-import { defaultState, applyBattleResult, currentStage, autoFormation } from '../js/game/progress.js';
-import { createRng } from '../js/game/rng.js';
+// 밸런스 시뮬레이션 (주사위 전투): 파티가 같은 레벨일 때 스테이지별 자동 전투 승률과, 승률 80%에 필요한 최소 레벨.
+// 사용: node tests/sim.mjs [반복횟수]
+import { createBattle, autoStep } from '../js/game/battle.js';
+import { ALL_STAGES, stageById, hhStagesOf, HH_ORDER, EVENT_STAGES } from '../js/data/stages.js';
+import { levelCap } from '../js/data/characters.js';
 
-export const PLAYERS = {
-  decent: { perfect: 0.3, good: 0.5 },
-  casual: { perfect: 0.1, good: 0.5 },
-  auto: { perfect: 0, good: 1 },
+const RUNS = Number(process.argv[2] ?? 60);
+const PARTIES = {
+  solo: ['kimjihun'],
+  duo: ['kimjihun', 'parkminsu'],
+  trio: ['kimjihun', 'parkminsu', 'kangjunho'],
+  six: ['kimjihun', 'parkminsu', 'kangjunho', 'leedohyun', 'choisujin', 'hannari'],
 };
 
-export function fight(state, stage, seed, dist = PLAYERS.decent) {
-  const b = createBattle({ team: state.team, chars: state.chars, stage, items: state.items, rank: state.rank, seed });
-  const jr = createRng(seed ^ 0x9e3779b9);
-  let guard = 0;
-  while (!b.over && guard++ < 400) {
-    let a = autoChoose(b);
-    if (a.type === 'attack') { const r = jr(); a = { type: 'attack', judge: r < dist.perfect ? 'perfect' : r < dist.perfect + dist.good ? 'good' : 'miss' }; }
-    if (!act(b, a).ok) act(b, { type: 'attack', judge: 'good' });
+function winRate(stage, ids, lv, tier = 0, runs = RUNS) {
+  let w = 0;
+  for (let i = 0; i < runs; i++) {
+    const chars = Object.fromEntries(ids.map((id) => [id, { lv, exp: 0, tier }]));
+    const slots = [...ids, ...Array(6 - ids.length).fill(null)];
+    const b = createBattle({ team: { slots, leader: ids[0], items: [] }, chars, stage, items: {}, seed: 1000 + i });
+    for (let g = 0; g < 300 && !b.over; g++) autoStep(b);
+    if (b.over === 'win') w++;
   }
-  void actor;
-  return b;
+  return w / runs;
+}
+// 승률 80% 이상이 되는 최소 레벨 (상한까지)
+function minLevel(stage, ids, tier = 0, target = 0.8) {
+  const cap = levelCap(tier);
+  for (let lv = 1; lv <= cap; lv++) if (winRate(stage, ids, lv, tier, Math.max(20, RUNS / 2)) >= target) return lv;
+  return `>${cap}`;
 }
 
-export function runCampaign(seed, dist) {
-  const state = defaultState();
-  const rng = createRng(seed);
-  const log = [];
-  for (let safety = 0; safety < 300; safety++) {
-    const stage = currentStage(state);
-    if (state.cleared[stage.id] && stage.exam) break;
-    state.team = autoFormation(state);
-    const b = fight(state, stage, rng.range(1, 1e9) | 0, dist);
-    const sum = applyBattleResult(state, stage, b, rng);
-    log.push({ floor: stage.floor, result: b.over, turns: b.turnsPlayed, lv: state.chars.kimjihun.lv, party: Object.keys(state.chars).length });
-    if (b.over !== 'win') {
-      const back = ZONES[0].stages.filter((s) => state.cleared[s.id]).at(-1) ?? ZONES[0].stages[0];
-      state.team = autoFormation(state);
-      const rb = fight(state, back, rng.range(1, 1e9) | 0, dist);
-      applyBattleResult(state, back, rb, rng);
-      log.push({ floor: back.floor, result: rb.over, turns: rb.turnsPlayed, lv: state.chars.kimjihun.lv, replay: true, party: Object.keys(state.chars).length });
-    }
-    if (sum.promoted) break;
-  }
-  return { state, log };
+console.log('== 메인 스테이지: 80% 승률에 필요한 최소 레벨 (일반형, 전원 같은 레벨) ==');
+console.log('층  적                      solo  duo  trio  six');
+for (const s of ALL_STAGES) {
+  console.log(`${String(s.floor).padStart(2)}  ${s.name.padEnd(14)}  ${['solo', 'duo', 'trio', 'six'].map((k) => String(minLevel(s, PARTIES[k])).padStart(4)).join('  ')}`);
 }
-
-export function report(N, dist, label) {
-  const byFloor = {};
-  let battles = 0, losses = 0, ok = 0, bossLv = 0, nb = 0;
-  for (let i = 1; i <= N; i++) {
-    const { state, log } = runCampaign(i, dist);
-    if (state.rank === 'assoc') ok++;
-    battles += log.length; losses += log.filter((l) => l.result !== 'win').length;
-    for (const l of log.filter((x) => !x.replay)) {
-      byFloor[l.floor] ??= { n: 0, w: 0, t: 0 };
-      byFloor[l.floor].n++; byFloor[l.floor].t += l.turns; if (l.result === 'win') byFloor[l.floor].w++;
-      if (l.floor === 5) { bossLv += l.lv; nb++; }
-    }
-  }
-  console.log(`[${label}] ${N}회: 승진 ${ok}, 전투 ${(battles / N).toFixed(1)}회/캠페인, 패배 ${(losses / N).toFixed(2)}, 5층 도전 시 Lv ${(bossLv / Math.max(1, nb)).toFixed(1)}`);
-  console.log('   ' + Object.keys(byFloor).map((f) => `${f}F ${(100 * byFloor[f].w / byFloor[f].n).toFixed(0)}% ${(byFloor[f].t / byFloor[f].n).toFixed(1)}턴`).join(' | '));
+console.log('\n== 헤드헌터: 단계별 최소 레벨 (solo / trio) ==');
+for (const id of HH_ORDER) {
+  const hs = hhStagesOf(id);
+  console.log(`${id.padEnd(11)} 1단계 ${minLevel(hs[0], PARTIES.solo)}/${minLevel(hs[0], PARTIES.trio)} · 5단계 ${minLevel(hs[4], PARTIES.solo)}/${minLevel(hs[4], PARTIES.trio)} · 10단계 ${minLevel(hs[9], PARTIES.solo)}/${minLevel(hs[9], PARTIES.trio)}`);
 }
-
-if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const N = Number(process.argv[2] ?? 200);
-  report(N, PLAYERS.decent, '보통 30/50/20');
-  report(N, PLAYERS.casual, '서툰 10/50/40');
-  report(N, PLAYERS.auto, '자동 0/100/0');
-}
+void stageById; void EVENT_STAGES;

@@ -14,7 +14,6 @@ export const NAV = [
   { id: 'stage', label: '스테이지', icon: 'building-2' },
   { id: 'character', label: '캐릭터', icon: 'user-round' },
   { id: 'bag', label: '가방', icon: 'backpack' },
-  { id: 'company', label: '회사', icon: 'messages-square' },
 ];
 
 export function navHtml(active) {
@@ -88,16 +87,15 @@ export function stageScreen(ctx) {
       out.push(row(e, { th: e.sprite, name: esc(e.name), on: e.id === sel.id, right: `<span class="state">${state.cleared[e.id] ? `${state.cleared[e.id].count}회` : '도전 가능'}</span>`,
         sb: `Lv.${e.lv} · 권장 ${stagePower(e)} · ${e.event === 'growth' ? '강화봉투' : '지원 아이템'} 드랍↑` }));
     }
-    for (const id of HH_ORDER) {
-      const cur = hhCur(id), done = hhStagesOf(id).filter((h) => state.cleared[h.id]).length, owned = Boolean(state.chars[id]);
-      out.push(row(cur, { th: CHARS[id].sprite, name: `헤드헌터 · ${esc(CHARS[id].name)}`, on: sel.event === 'hh' && sel.charId === id,
-        sb: `${done}/${HH_COUNT} 클리어 · ${owned ? '영입 완료' : '영입 도전'}`, right: owned ? icon('check') : icon('chevron-right') }));
-    }
-    for (const e of EVENT_STAGES.filter((x) => x.event === 'year' && x.mode === 'normal' && state.chars[x.charId])) {
-      const hardId = `ev-year-${e.charId}-hard`;
-      out.push(row(e, { th: CHARS[e.charId].sprite, name: esc(e.name), on: e.id === sel.id || sel.id === hardId, right: icon('chevron-right'),
-        sb: `NORMAL ${state.cleared[e.id] ? '클리어' : '미클리어'} · HARD ${state.cleared[hardId] ? '클리어' : state.cleared[e.id] ? '도전 가능' : '잠김'}` }));
-    }
+    // 헤드헌터·연말결산은 각각 한 줄로 묶고, 누르면 캐릭터를 고르는 창이 뜬다.
+    const hhOwned = HH_ORDER.filter((id) => state.chars[id]).length;
+    const nextHh = HH_ORDER.find((id) => !state.chars[id]) ?? HH_ORDER[0];
+    out.push(row(hhCur(nextHh), { th: CHARS[nextHh].sprite, name: '헤드헌터', on: sel.event === 'hh', right: icon('chevron-right'),
+      sb: `영입 ${hhOwned}/${HH_ORDER.length} · 새 동료를 영입해요` }));
+    const owned = Object.keys(CHARS).filter((id) => state.chars[id]);
+    const yearDone = owned.filter((id) => state.cleared[`ev-year-${id}-normal`]).length;
+    out.push(row(EVENT_STAGES.find((x) => x.id === `ev-year-${HERO_ID}-normal`), { th: CHARS[HERO_ID].sprite, name: '연말결산', on: sel.event === 'year', right: icon('chevron-right'),
+      sb: `보유 ${owned.length}/${Object.keys(CHARS).length} · NORMAL ${yearDone}명 클리어 · 진급 재료` }));
     return out.join('');
   };
   const rows = isEv ? evRows() : [...zone.stages].reverse().map((s) => {
@@ -117,12 +115,12 @@ export function stageScreen(ctx) {
       <div class="foot">
         <div class="l">
           <span class="eyebrow">${sel.event ? '이벤트' : `${ZONE_NAME} · ${sel.floor}F${sel.exam ? ' · 승진 시험' : ''}`}</span>
-          <span class="name">${esc(sel.name)}</span>
+          <span class="name">${sel.event === 'hh' ? '헤드헌터' : sel.event === 'year' ? '연말결산' : esc(sel.name)}</span>
           <div class="meta-row"><span>Lv.${sel.lv}</span><span>권장 전투력 ${stagePower(sel)}</span><span>내 전투력 ${teamPower(state)}</span></div>
         </div>
         <div class="r">
           <img class="px" src="${sel.sprite}" alt="${esc(sel.name)} 도트 캐릭터">
-          <button class="btn" style="width:118px" data-act="${sel.event === 'year' ? 'year-pick' : sel.event === 'hh' ? 'hh-pick' : 'to-form'}" data-id="${sel.id}" data-char="${sel.charId ?? ''}" ${stat === 'locked' ? 'disabled' : ''}>${icon(stat === 'locked' ? 'lock' : 'swords')}${stat === 'locked' ? '잠김' : sel.event === 'year' ? '난이도' : sel.event === 'hh' ? '단계 선택' : '도전'}</button>
+          <button class="btn" style="width:118px" data-act="${sel.event === 'year' ? 'year-hub' : sel.event === 'hh' ? 'hh-hub' : 'to-form'}" data-id="${sel.id}" ${stat === 'locked' ? 'disabled' : ''}>${icon(stat === 'locked' ? 'lock' : 'swords')}${stat === 'locked' ? '잠김' : sel.event === 'year' || sel.event === 'hh' ? '캐릭터 선택' : '도전'}</button>
         </div>
       </div>
     </div>
@@ -134,6 +132,31 @@ export function stageScreen(ctx) {
       <div class="stage-list scroll-y" id="stage-list">${lockedNote}${rows}</div>
     </div>
   </section>`;
+}
+
+// 허브: 캐릭터 고르기 (헤드헌터 / 연말결산)
+export function hhHubSheet(ctx) {
+  const { state } = ctx;
+  const rows = HH_ORDER.map((id) => {
+    const c = CHARS[id], done = hhStagesOf(id).filter((h) => state.cleared[h.id]).length, owned = Boolean(state.chars[id]);
+    return `<button class="opt" data-act="hh-pick" data-char="${id}">
+      <div class="th" style="width:44px;height:44px"><img class="px" src="${c.sprite}" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="tx"><b>${esc(c.name)}</b><small>${esc(c.title)} · ${done}/${HH_COUNT} 클리어</small></div>
+      <div class="r">${owned ? `${icon('check')}<br>영입 완료` : '영입 도전'}</div></button>`;
+  }).join('');
+  return `<div class="sheet" role="dialog" aria-label="헤드헌터"><h2>헤드헌터</h2><div class="sub">영입할 동료를 고르세요. ${HH_COUNT}단계를 모두 깨면 합류해요.</div>${rows}<button class="btn2" data-act="close-overlay">닫기</button></div>`;
+}
+export function yearHubSheet(ctx) {
+  const { state } = ctx;
+  const rows = Object.keys(CHARS).map((id) => {
+    const c = CHARS[id], has = Boolean(state.chars[id]);
+    const n = state.cleared[`ev-year-${id}-normal`] ? 1 : 0, h = state.cleared[`ev-year-${id}-hard`] ? 1 : 0;
+    return `<button class="opt${has ? '' : ' locked'}" data-act="year-pick" data-char="${id}" ${has ? '' : 'disabled'}>
+      <div class="th" style="width:44px;height:44px"><img class="px" src="${c.sprite}" alt="" style="width:100%;height:100%;object-fit:contain${has ? '' : ';filter:brightness(0) opacity(.5)'}"></div>
+      <div class="tx"><b>${esc(c.name)}의 연말결산</b><small>${has ? `NORMAL ${n ? '클리어' : '미클리어'} · HARD ${h ? '클리어' : n ? '도전 가능' : '잠김'}` : '아직 영입하지 못한 동료예요'}</small></div>
+      <div class="r">${has ? icon('chevron-right') : icon('lock')}</div></button>`;
+  }).join('');
+  return `<div class="sheet" role="dialog" aria-label="연말결산"><h2>연말결산</h2><div class="sub">진급시킬 캐릭터를 고르세요. 상대는 그 캐릭터 본인이에요.</div>${rows}<button class="btn2" data-act="close-overlay">닫기</button></div>`;
 }
 
 // 헤드헌터: 10단계 목록. 앞 단계를 깨야 다음이 열리고, 10단계를 처음 깨면 영입된다.
@@ -148,7 +171,7 @@ export function hhSheet(ctx, charId) {
       <div class="r">${locked ? icon('lock') : done ? icon('check') : '도전'}</div></button>`;
   }).join('');
   return `<div class="sheet" role="dialog" aria-label="헤드헌터 ${esc(c.name)}"><div class="sh-item"><img class="px" src="${c.sprite}" alt="" style="height:56px;object-fit:contain"><div><h2>헤드헌터 · ${esc(c.name)}</h2><div class="sb">${owned ? '영입 완료 · 아이템 파밍용으로 계속 도전할 수 있어요' : `${HH_COUNT}단계를 모두 깨면 영입돼요`}</div></div></div>
-    <div class="sub">1~${HH_COUNT - 1}단계는 강화·지원 아이템을 줘요.</div><div class="hhlist">${rows}</div><button class="btn2" data-act="close-overlay">닫기</button></div>`;
+    <div class="sub">1~${HH_COUNT - 1}단계는 강화·지원 아이템을 줘요.</div><div class="hhlist">${rows}</div><button class="btn2" data-act="hh-hub">뒤로</button></div>`;
 }
 
 // 연말결산: 난이도 선택 (HARD는 NORMAL 클리어 후)
@@ -168,7 +191,7 @@ export function yearSheet(ctx, charId) {
   };
   return `<div class="sheet" role="dialog" aria-label="${esc(c.name)}의 연말결산"><h2>${esc(c.name)}의 연말결산</h2>
     <div class="sub">상대는 진급시키려는 ${esc(c.name)} 본인이에요. 난이도를 고르세요.</div>${opt('normal')}${opt('hard')}
-    <button class="btn2" data-act="close-overlay">닫기</button></div>`;
+    <button class="btn2" data-act="year-hub">뒤로</button></div>`;
 }
 
 // ---- 팀 편성 ----
@@ -458,13 +481,6 @@ export function bagItemSheet(ctx, key) {
   else action = '<div class="sub">전투 편성에서 고르면 전투 중에 쓸 수 있어요.</div>';
   return `<div class="sheet" role="dialog" aria-label="${esc(it.name)}"><div class="sh-item"><img class="pxi" src="${it.img}" alt=""><div><h2>${esc(it.name)}</h2><div class="sb">보유 ${n}개</div></div></div>
     <div class="pn" style="padding:12px;font-size:14px;line-height:1.6">${esc(it.desc)}</div>${action}<button class="btn2" data-act="close-overlay">닫기</button></div>`;
-}
-
-export function companyScreen() {
-  return `<section class="screen">
-    <div class="page-head"><h1>회사</h1><span>준비 중</span></div>
-    <div class="empty">${icon('lock')}<b>회사 생활은 아직 열리지 않았어요</b><span>회의, 회식, 동료와의 관계가 이곳에 생길 예정이에요.</span></div>
-  </section>`;
 }
 
 // ---- 결과 (팝업이 아니라 별도 화면) ----

@@ -4,17 +4,17 @@
 import { createRng } from './rng.js';
 import { CHARS, DEPTS, charStats } from '../data/characters.js';
 import { ITEMS, ITEM_LIMIT_PER_BATTLE } from '../data/items.js';
+import { faceOf } from '../data/dice.js';
 import { GROUPS, neighbors } from './party.js';
 
 export const TUNING = {
   DEF_K: 30, CRIT_BASE: 0.05, CRIT_PER_AGI: 0.004, CRIT_MULT: 1.5,
   ENRAGE_START: 12, ENRAGE_STEP: 0.08,
-  JUDGE: { perfect: 1.5, good: 1, miss: 0.5 },
-  GOOD_W: 0.3, PERFECT_FRAC: 0.4, PERIOD_MS: 1500,
+  TRIPLE: 1.5, // 주사위 3개가 모두 같은 눈이면 효과 +50%
 };
 
 const BASIC = { id: 'basic', name: '공격', tag: '일반', icon: 'sword', desc: '기본 공격입니다.', kind: 'attack', dmg: 1 };
-const STAT_NAME = { atk: '공격력', def: '방어력', agi: '행동력' };
+const STAT_NAME = { atk: '공격력', def: '방어력', agi: '행동력', taken: '받는 피해', vuln: '받는 피해', crit: '치명타', counter: '반사' };
 const modText = (mods) => mods.map((m) => `${STAT_NAME[m.stat]} ${m.pct > 0 ? '+' : ''}${Math.round(m.pct)}%`).join(', ');
 
 // ---- 구성원 ----
@@ -27,7 +27,7 @@ function makeMember(slot, id, info, rank) {
     traits: [...c.traits],
     effects: [], dots: [],
     stunned: false, down: false,
-    st: { streak: 0, nextBonus: false, loyal: false, survived: false },
+    st: { streak: 0, nextBonus: false, loyal: false, survived: false, deathSave: false },
   };
 }
 
@@ -42,8 +42,9 @@ export function createBattle({ team, chars, stage, items = {}, rank = 'staff', s
     // 이번 전투에 가져온 아이템: 고른 종류만, 종류당 min(2, 보유)
     items: {}, itemStart: {},
     over: null, stars: 0,
-    field: [], queue: [], intent: null,
-    firstAttackDone: false, patternIdx: 0, turnsPlayed: 0, turnStartCount: 0,
+    field: [], intent: null,
+    firstAttackDone: false, patternIdx: 0, turnsPlayed: 0,
+    dice: [], phase: 'assign', taunt: null, bonusExp: 0, tripleNow: false,
   };
   for (const id of (team.items ?? []).slice(0, 2)) {
     const n = Math.min(ITEM_LIMIT_PER_BATTLE, items[id] ?? 0);
@@ -82,7 +83,7 @@ export const effMod = (actor, stat) =>
 export function derive(b, m, ctx = {}) {
   const lb = leaderBuff(b, m);
   let atkPct = lb.atkPct ?? 0, defPct = lb.defPct ?? 0, crit = lb.crit ?? 0, dodge = lb.dodge ?? 0;
-  let ignore = lb.ignoreDef ?? 0, taken = 0, zone = lb.zone ?? 0;
+  let ignore = lb.ignoreDef ?? 0, taken = 0;
   const L = (id) => linked(b, m, id);
   const hpRate = m.hp / m.maxHp;
   if (L('overtime')) atkPct += 10;
@@ -97,46 +98,30 @@ export function derive(b, m, ctx = {}) {
   if (L('humor')) taken += 5;
   if (L('stamina') && hpRate <= 0.3) taken += 15;
   if (L('nunchi')) dodge += 8;
-  if (L('meticulous')) zone += 20;
-  if (L('habit') && !b.firstAttackDone) zone += 30;
+  if (L('meticulous')) crit += 5;
+  if (L('habit') && !b.firstAttackDone) crit += 10;
+  if (L('sense')) dodge += 6;
   if (L('tidy') && m.st.nextBonus) atkPct += 10;
   if (m.st.loyal) atkPct += 20;
   if (ctx.first && L('grit')) atkPct += 15;
   atkPct += effMod(m, 'atk');
   defPct += effMod(m, 'def');
+  crit += effMod(m, 'crit');
+  taken -= effMod(m, 'taken'); // 받는 피해 효과: 음수 = 피해 감소
   return {
     atk: Math.max(1, m.base.atk * (1 + atkPct / 100)),
     def: Math.max(1, m.base.def * (1 + defPct / 100)),
     crit: TUNING.CRIT_BASE + m.base.agi * TUNING.CRIT_PER_AGI + crit / 100,
     dodge: Math.min(0.6, dodge / 100), ignore: Math.min(60, ignore) / 100,
-    taken: Math.min(60, taken) / 100, zone: zone / 100,
+    taken: Math.min(60, taken) / 100,
   };
 }
 
 const enemyStat = (b, stat) => Math.max(1, b.enemy[stat] * (1 + effMod(b.enemy, stat) / 100));
 export const enrage = (b) => Math.max(0, b.turn - TUNING.ENRAGE_START) * TUNING.ENRAGE_STEP;
 
-// ---- 게이지 ----
-// 공격 직전에 호출. 성공 구간(good) 안쪽이 완벽(perfect) 구간이다. 위치는 0~1.
-export function prepareAttack(b) {
-  const m = b.queue.length ? b.members[b.queue[0]] : null;
-  const zone = m ? derive(b, m).zone : 0;
-  const goodW = Math.min(0.7, TUNING.GOOD_W * (1 + zone));
-  const center = b.rng.range(0.2 + goodW / 2, 0.8 - goodW / 2);
-  const good = [center - goodW / 2, center + goodW / 2];
-  const pw = goodW * TUNING.PERFECT_FRAC;
-  let period = TUNING.PERIOD_MS;
-  if (m && linked(b, m, 'sense')) period *= 1.25;
-  return { good, perfect: [center - pw / 2, center + pw / 2], period };
-}
-export function judge(params, pos) {
-  if (pos >= params.perfect[0] && pos <= params.perfect[1]) return 'perfect';
-  if (pos >= params.good[0] && pos <= params.good[1]) return 'good';
-  return 'miss';
-}
-
 // ---- 턴 진행 ----
-const snap = (b) => ({ m: b.members.map((m) => (m ? m.hp : null)), e: b.enemy.hp, f: [...b.field], turn: b.turn, q: b.queue[0] ?? null });
+const snap = (b) => ({ m: b.members.map((m) => (m ? m.hp : null)), e: b.enemy.hp, f: [...b.field], turn: b.turn });
 const push = (b, events, ev) => events.push({ ...ev, s: snap(b) });
 
 function pickGroup(b) {
@@ -148,8 +133,10 @@ function pickGroup(b) {
 
 function startTurn(b, events) {
   b.field = pickGroup(b);
-  b.queue = [...b.field];
-  b.turnStartCount = b.field.length;
+  b.dice = [1, 2, 3].map(() => 1 + Math.floor(b.rng() * 6));
+  b.tripleNow = b.dice[0] === b.dice[1] && b.dice[1] === b.dice[2];
+  b.phase = 'assign';
+  b.taunt = null;
   for (const s of b.field) {
     const m = b.members[s];
     if (b.turn > 1 && linked(b, m, 'teamwork')) {
@@ -202,61 +189,195 @@ function markDown(b, m, events) {
 function hitMember(b, m, raw, events) {
   m.hp -= raw;
   if (m.hp <= 0) {
-    if (linked(b, m, 'optimist') && !m.st.survived) {
+    if (m.st.deathSave) {
+      m.st.deathSave = false; m.hp = 1;
+      push(b, events, { type: 'status', target: m.slot, text: `${m.name}: 낙천 일격! HP 1로 버텼다.` });
+    } else if (linked(b, m, 'optimist') && !m.st.survived) {
       m.st.survived = true; m.hp = 1;
       push(b, events, { type: 'status', target: m.slot, trait: 'optimist', text: `${m.name}: 낙천 발동! HP 1로 버텼다.` });
     } else markDown(b, m, events);
   }
 }
 
-// 현재 행동할 캐릭터의 행동. action: {type:'attack', judge} | {type:'item', id, target}
+// 아이템 사용(행동을 소모하지 않는다). 주사위를 나누기 전(assign 단계)에만 쓸 수 있다.
 export function act(b, action) {
   if (b.over) return { ok: false, reason: 'over' };
-  const slot = b.queue[0];
-  const m = b.members[slot];
-  if (!m) return { ok: false, reason: 'noActor' };
+  if (b.phase !== 'assign') return { ok: false, reason: 'phase' };
   const events = [];
+  if (action.type !== 'item') return { ok: false, reason: 'unknown' };
+  const it = ITEMS[action.id];
+  if (!it || (b.items[it.id] ?? 0) <= 0) return { ok: false, reason: 'item' };
+  let tgt = null;
+  if (it.target === 'ally') {
+    tgt = b.members[action.target];
+    if (!tgt || tgt.down) return { ok: false, reason: 'target' };
+  }
+  const user = b.field.map((s) => b.members[s]).find((m) => m && !m.down);
+  if (!user) return { ok: false, reason: 'noActor' };
+  b.items[it.id] -= 1;
+  doItem(b, user, it, tgt, events);
+  if (linked(b, user, 'tidy')) user.st.nextBonus = true;
+  return { ok: true, events, free: true };
+}
 
-  if (action.type === 'attack') {
-    doAttack(b, m, TUNING.JUDGE[action.judge] != null ? action.judge : 'good', events);
-  } else if (action.type === 'item') {
-    const it = ITEMS[action.id];
-    if (!it || (b.items[it.id] ?? 0) <= 0) return { ok: false, reason: 'item' };
-    let tgt = null;
-    if (it.target === 'ally') {
-      tgt = b.members[action.target];
-      if (!tgt || tgt.down) return { ok: false, reason: 'target' };
+// ---- 주사위 ----
+// 같은 조 안에서만 자리를 바꿀 수 있다(배정 단계). 이웃 특성은 바뀐 배치로 다시 계산된다.
+export function moveMember(b, from, to) {
+  if (b.over || b.phase !== 'assign' || from === to) return false;
+  if (!b.field.includes(from) || !b.field.includes(to)) return false;
+  [b.members[from], b.members[to]] = [b.members[to], b.members[from]];
+  if (b.members[from]) b.members[from].slot = from;
+  if (b.members[to]) b.members[to].slot = to;
+  if (b.leaderSlot === from) b.leaderSlot = to; else if (b.leaderSlot === to) b.leaderSlot = from;
+  return true;
+}
+
+// 출전 중인(살아 있는) 캐릭터 슬롯
+export const fieldAlive = (b) => b.field.filter((s) => b.members[s] && !b.members[s].down);
+
+// 눈금 → 행동 효과 (트리플이면 수치 +50%)
+function fxFor(b, m, die) {
+  let fx = faceOf(m.id, die).fx;
+  fx = fx.flatMap((e) => (e.t === 'random' ? e.options[Math.floor(b.rng() * e.options.length)] : [e]));
+  if (!b.tripleNow) return fx;
+  const k = TUNING.TRIPLE;
+  return fx.map((e) => {
+    if (e.t === 'atk') return { ...e, mult: e.mult * k };
+    if (['guard', 'heal', 'buff', 'debuff', 'counter'].includes(e.t)) return { ...e, pct: Math.round(e.pct * k) };
+    return e;
+  });
+}
+
+// 자동 배정: 눈금별 행동 가치를 점수로 매겨 탐욕적으로 배정
+export function autoAssign(b) {
+  const slots = fieldAlive(b);
+  const hurt = b.members.some((x) => x && !x.down && x.hp / x.maxHp < 0.6);
+  const score = (m, die) => {
+    let v = 0;
+    for (const e of faceOf(m.id, die).fx) {
+      if (e.t === 'atk') v += e.mult * (e.hits ?? 1) * 3 + (e.sure ? 0.5 : 0) + (e.crit ?? 0) / 100;
+      else if (e.t === 'heal') v += (e.pct / 100) * 6 * (hurt ? 2 : 0.4);
+      else if (['guard', 'buff', 'debuff', 'counter'].includes(e.t)) v += (e.pct / 100) * 3;
+      else v += 0.4;
     }
-    b.items[it.id] -= 1;
-    doItem(b, m, it, tgt, events);
-    // 지원 아이템은 행동을 소모하지 않는다: 같은 캐릭터가 이어서 공격할 수 있다.
-    if (b.enemy.hp <= 0) return finish(b, 'win', events);
-    return { ok: true, events, free: true };
-  } else return { ok: false, reason: 'unknown' };
+    return v;
+  };
+  const pairs = [];
+  for (const s of slots) for (let i = 0; i < b.dice.length; i++) pairs.push([score(b.members[s], b.dice[i]), s, i]);
+  pairs.sort((x, y) => y[0] - x[0]);
+  const out = {}, used = new Set();
+  for (const [, s, i] of pairs) { if (out[s] != null || used.has(i)) continue; out[s] = i; used.add(i); }
+  return out;
+}
 
-  b.queue.shift();
-  if (b.enemy.hp <= 0) return finish(b, 'win', events);
-  advance(b, events);
+// 턴 해결. assign: { [슬롯]: 주사위 번호(0~2) } — 출전한 캐릭터마다 서로 다른 주사위 하나.
+export function resolveTurn(b, assign) {
+  if (b.over) return { ok: false, reason: 'over' };
+  if (b.phase !== 'assign') return { ok: false, reason: 'phase' };
+  const slots = fieldAlive(b);
+  const picked = slots.map((s) => assign?.[s]);
+  if (picked.some((i) => !Number.isInteger(i) || i < 0 || i >= b.dice.length) || new Set(picked).size !== picked.length) return { ok: false, reason: 'assign' };
+  b.phase = 'resolve';
+  const events = [];
+  const die = {};
+  for (const s of slots) die[s] = b.dice[assign[s]];
+
+  // 1) 주사위 조정(일정 조정/지휘): 다른 캐릭터의 가장 낮은 눈을 +1
+  for (const s of slots) {
+    const m = b.members[s];
+    if (m.stunned || !faceOf(m.id, die[s]).fx.some((e) => e.t === 'nudge')) continue;
+    const others = slots.filter((x) => x !== s && die[x] < 6).sort((x, y) => die[x] - die[y]);
+    if (others.length) {
+      const t = others[0];
+      die[t] += 1;
+      push(b, events, { type: 'status', target: s, text: `${m.name}: ${b.members[t].name}의 주사위를 ${die[t] - 1} → ${die[t]}(으)로 조정!` });
+    }
+  }
+  // 2) 행동 결정
+  const plans = slots.map((s) => {
+    const m = b.members[s];
+    if (m.stunned) { m.stunned = false; push(b, events, { type: 'skip', target: s, text: `${m.name}은(는) 정신을 차리지 못해 행동하지 못했다.` }); return null; }
+    const face = faceOf(m.id, die[s]);
+    push(b, events, { type: 'face', target: s, die: die[s], name: face.name, text: `${m.name}: 주사위 ${die[s]} — ${face.name}!` });
+    return { m, die: die[s], fx: fxFor(b, m, die[s]) };
+  }).filter(Boolean);
+  if (b.tripleNow) push(b, events, { type: 'status', target: null, text: '트리플! 모든 효과가 50% 강해진다.' });
+
+  // 3) 지원 효과 먼저, 공격은 나중에
+  for (const pl of plans) for (const e of pl.fx) if (e.t !== 'atk') applyFx(b, pl.m, e, events);
+  let first = true;
+  for (const pl of plans) {
+    for (const e of pl.fx) {
+      if (e.t !== 'atk') continue;
+      strike(b, pl.m, e, pl.die, first, events);
+      first = false;
+      if (b.enemy.hp <= 0) { finish(b, 'win', events); return { ok: true, events }; }
+    }
+  }
+  // 4) 적 행동 → 턴 종료 → 다음 턴
+  enemyPhase(b, events);
+  if (b.over) return { ok: true, events };
+  endTurn(b, events);
+  if (b.over) return { ok: true, events };
+  startTurn(b, events);
   return { ok: true, events };
 }
 
-function doAttack(b, m, jd, events) {
-  const first = b.queue.length === b.turnStartCount;
+function applyFx(b, m, e, events) {
+  const mates = () => fieldAlive(b).map((s) => b.members[s]);
+  const targets = (who) => (who === 'self' ? [m] : who === 'team' ? mates() : [mates().sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]].filter(Boolean));
+  switch (e.t) {
+    case 'guard':
+      for (const t of targets(e.who)) addEffect(b, t, `guard-${m.slot}`, '방어 태세', [{ stat: 'taken', pct: -e.pct }], 1, false);
+      push(b, events, { type: 'status', target: m.slot, text: `${m.name}: ${e.who === 'team' ? '출전 전원' : '본인'} 받는 피해 −${e.pct}%.` });
+      break;
+    case 'heal':
+      for (const t of targets(e.who)) healMember(b, m, t, Math.round(t.maxHp * e.pct / 100), events, '회복');
+      break;
+    case 'buff':
+      for (const t of targets(e.who)) addEffect(b, t, `buff-${m.slot}-${e.stat}`, '버프', [{ stat: e.stat, pct: e.pct }], e.turns, false);
+      push(b, events, { type: 'status', target: m.slot, text: `${m.name}: ${e.who === 'team' ? '출전 전원' : '본인'} ${STAT_NAME[e.stat]} +${e.pct}%.` });
+      break;
+    case 'debuff': {
+      const E = b.enemy;
+      E.effects = E.effects.filter((x) => x.key !== `deb-${e.stat}`);
+      E.effects.push({ key: `deb-${e.stat}`, label: '약화', mods: [{ stat: e.stat, pct: e.stat === 'vuln' ? e.pct : -e.pct }], turns: e.turns, fresh: false });
+      push(b, events, { type: 'status', target: 'enemy', text: `${m.name}: ${E.name}${e.stat === 'vuln' ? `이(가) 받는 피해 +${e.pct}%` : `의 ${STAT_NAME[e.stat]} −${e.pct}%`} (${e.turns}턴).` });
+      break;
+    }
+    case 'taunt': b.taunt = m.slot; push(b, events, { type: 'status', target: m.slot, text: `${m.name}: 도발! 적의 단일 공격을 대신 맞는다.` }); break;
+    case 'counter':
+      addEffect(b, m, 'counter', '반격', [{ stat: 'counter', pct: e.pct }], 1, false);
+      push(b, events, { type: 'status', target: m.slot, text: `${m.name}: 반격 태세! 받은 피해의 ${e.pct}%를 되돌린다.` });
+      break;
+    case 'survive': m.st.deathSave = true; break;
+    case 'selfdmg': {
+      const d = Math.min(m.hp - 1, Math.round(m.maxHp * e.pct / 100));
+      if (d > 0) { m.hp -= d; push(b, events, { type: 'dmg', target: m.slot, amount: d, text: `${m.name}: 반동으로 HP ${d} 소모.` }); }
+      break;
+    }
+    case 'exp': b.bonusExp += e.pct; break;
+    default:
+  }
+}
+
+function strike(b, m, fx, die, first, events) {
   const d = derive(b, m, { first });
-  let mult = TUNING.JUDGE[jd];
-  if (jd === 'perfect' && linked(b, m, 'focus')) mult += 0.2;
-  const def = enemyStat(b, 'def') * (1 - d.ignore);
-  let dmg = d.atk * mult * (TUNING.DEF_K / (TUNING.DEF_K + def)) * b.rng.range(0.9, 1.1);
-  const crit = b.rng.chance(d.crit);
-  if (crit) dmg *= TUNING.CRIT_MULT;
-  dmg = Math.max(1, Math.round(dmg));
-  b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
-  m.st.streak += 1;
-  m.st.nextBonus = false;
-  b.firstAttackDone = true;
-  const jtext = jd === 'perfect' ? '완벽한 타이밍으로 ' : jd === 'miss' ? '빗나가듯 ' : '';
-  push(b, events, { type: 'dmg', target: 'enemy', from: m.slot, amount: dmg, crit, judge: jd,
-    text: `${m.name}의 공격! ${jtext}${b.enemy.name}에게 ${dmg} 피해${crit ? ' (치명타)' : ''}.` });
+  const E = b.enemy;
+  const hits = fx.hits ?? 1;
+  for (let h = 0; h < hits; h++) {
+    let mult = fx.mult;
+    if (die === 6 && linked(b, m, 'focus')) mult += 0.2;
+    const def = enemyStat(b, 'def') * (1 - Math.min(0.8, d.ignore + (fx.ignore ?? 0) / 100));
+    let dmg = d.atk * mult * (TUNING.DEF_K / (TUNING.DEF_K + def)) * b.rng.range(0.9, 1.1) * (1 + effMod(E, 'vuln') / 100);
+    const crit = fx.sure || b.rng.chance(d.crit + (fx.crit ?? 0) / 100);
+    if (crit) dmg *= TUNING.CRIT_MULT;
+    dmg = Math.max(1, Math.round(dmg));
+    E.hp = Math.max(0, E.hp - dmg);
+    m.st.streak += 1; m.st.nextBonus = false; b.firstAttackDone = true;
+    push(b, events, { type: 'dmg', target: 'enemy', from: m.slot, amount: dmg, crit, hit: h + 1, hits, text: `${m.name}의 공격! ${E.name}에게 ${dmg} 피해${crit ? ' (치명타)' : ''}${hits > 1 ? ` [${h + 1}/${hits}]` : ''}.` });
+    if (E.hp <= 0) return;
+  }
 }
 
 function healMember(b, user, tgt, amount, events, name) {
@@ -289,25 +410,6 @@ function doItem(b, m, it, tgt, events) {
   }
 }
 
-// 다음 행동할 캐릭터로 넘어가고, 모두 끝났으면 적 행동과 턴 종료를 처리한다.
-function advance(b, events) {
-  for (;;) {
-    while (b.queue.length) {
-      const m = b.members[b.queue[0]];
-      if (m.stunned) {
-        m.stunned = false;
-        b.queue.shift();
-        push(b, events, { type: 'skip', target: m.slot, text: `${m.name}은(는) 정신을 차리지 못해 행동하지 못했다.` });
-      } else return; // 입력 대기
-    }
-    enemyPhase(b, events);
-    if (b.over) return;
-    endTurn(b, events);
-    if (b.over) return;
-    startTurn(b, events);
-  }
-}
-
 function enemyPhase(b, events) {
   const { act: a, target } = b.intent;
   const E = b.enemy;
@@ -317,7 +419,9 @@ function enemyPhase(b, events) {
     push(b, events, { type: 'status', target: 'enemy', text: `${E.name}의 ${a.name}! ${a.turns}턴 동안 ${modText(a.mods)}.` });
     return;
   }
-  const list = target === 'all' ? b.field.map((s) => b.members[s]) : [b.members[target]];
+  let tgt = target;
+  if (tgt !== 'all' && b.taunt != null && b.members[b.taunt] && !b.members[b.taunt].down) tgt = b.taunt; // 도발
+  const list = tgt === 'all' ? b.field.map((s) => b.members[s]) : [b.members[tgt]];
   for (const m of list.filter((x) => x && !x.down)) {
     if (a.dmg) {
       const d = derive(b, m);
@@ -329,6 +433,13 @@ function enemyPhase(b, events) {
       dmg = Math.max(1, Math.round(dmg * (1 - d.taken)));
       push(b, events, { type: 'dmg', target: m.slot, amount: dmg, crit, text: `${E.name}의 ${a.name}! ${m.name}에게 ${dmg} 피해${crit ? ' (치명타)' : ''}.` });
       hitMember(b, m, dmg, events);
+      const ctr = effMod(m, 'counter');
+      if (ctr > 0 && !m.down) {
+        const back = Math.max(1, Math.round(dmg * ctr / 100));
+        E.hp = Math.max(0, E.hp - back);
+        push(b, events, { type: 'dmg', target: 'enemy', from: m.slot, amount: back, text: `${m.name}의 반격! ${E.name}에게 ${back} 피해.` });
+        if (E.hp <= 0) { finish(b, 'win', events); return; }
+      }
       if (m.down) { if (b.alive().length === 0) { finish(b, 'lose', events); return; } continue; }
     }
     if (a.kind === 'debuffPlayer' && a.mods) {
@@ -362,6 +473,8 @@ function endTurn(b, events) {
     for (const e of who.effects) { if (e.fresh) e.fresh = false; else e.turns -= 1; }
     who.effects = who.effects.filter((e) => e.turns > 0);
   }
+  for (const m of b.members) if (m) m.st.deathSave = false;
+  b.taunt = null;
   b.turn += 1;
   b.patternIdx += 1;
   b.turnsPlayed += 1;
@@ -384,9 +497,6 @@ export function flee(b) {
   return { ok: true, events: [{ type: 'flee', text: '슬그머니 자리를 떠났다. 퇴근!', s: snap(b) }] };
 }
 
-// 지금 행동할 캐릭터
-export const actor = (b) => (b.queue.length ? b.members[b.queue[0]] : null);
-
 // 사용한 아이템 수 (전투 후 인벤토리 차감용)
 export function itemsUsed(b) {
   const used = {};
@@ -397,15 +507,17 @@ export function itemsUsed(b) {
 // 승리 시 특성 보너스 (야망/절약/행운) — 전투 종료 시점의 연결 상태 기준
 export function victoryBonuses(b) {
   const any = (id) => b.members.some((m) => m && !m.down && linked(b, m, id));
-  return { exp: any('ambition') ? 0.1 : 0, gold: any('thrift') ? 0.1 : 0, lucky: any('lucky') };
+  return { exp: (any('ambition') ? 0.1 : 0) + b.bonusExp / 100, gold: any('thrift') ? 0.1 : 0, lucky: any('lucky') };
 }
 
-// 자동 전투: 게이지는 항상 good, HP가 낮으면 회복 아이템
+// 자동 전투: HP가 낮으면 회복 아이템을 먼저 쓰고, 주사위는 자동 배정으로 나눈다.
 export function autoChoose(b) {
-  const field = b.field.map((s) => b.members[s]).filter((x) => x && !x.down);
+  const field = fieldAlive(b).map((s) => b.members[s]);
   const low = field.slice().sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
   if (low && low.hp / low.maxHp < 0.4) {
     for (const id of ['sleeppill', 'bonus']) if ((b.items[id] ?? 0) > 0) return { type: 'item', id, target: low.slot };
   }
-  return { type: 'attack', judge: 'good' };
+  return { type: 'resolve', assign: autoAssign(b) };
 }
+// 자동 전투 한 걸음(아이템 또는 턴 해결)
+export const autoStep = (b) => { const a = autoChoose(b); return a.type === 'item' ? act(b, a) : resolveTurn(b, a.assign); };
