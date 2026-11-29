@@ -2,6 +2,7 @@ import { spriteSvg } from './ui/icons.js';
 import { loadState, saveState, defaultState, currentStage, isStageUnlocked, normalizeTeam, autoFormation, useGrowthItem, promoteChar, trainChar, maxCounts } from './game/progress.js';
 import { GROWTH } from './data/items.js';
 import { playBars } from './ui/anim.js';
+import { watchFocus } from './ui/focus.js';
 import { HERO_ID, CHARS } from './data/characters.js';
 import { stageById } from './data/stages.js';
 import {
@@ -247,6 +248,35 @@ app.addEventListener('click', (e) => {
   }
 });
 
+// ---- 뒤로가기(안드로이드 하드웨어 버튼 / 브라우저 뒤로) ----
+// 팝업이 열려 있으면 닫고, 하위 화면이면 한 단계 위로, 전투 중이면 퇴근 확인, 홈에서는 두 번 눌러 종료.
+const BACK_PARENT = { monster: 'stage', formation: 'stage', result: 'stage', train: 'character', promote: 'character', stage: 'home', character: 'home', bag: 'home' };
+let lastHomeBack = 0;
+function handleBack() {
+  if (document.getElementById('overlay')) { closeOverlay(); return 'handled'; }
+  const s = ui.screen;
+  if (s === 'battle') { battle?.askFlee(); return 'handled'; }
+  if (s === 'train' || s === 'promote') ui.expAnim = null;
+  if (BACK_PARENT[s]) { go(BACK_PARENT[s]); return 'handled'; }
+  const now = Date.now();
+  if (now - lastHomeBack < 2000) return 'exit';
+  lastHomeBack = now;
+  toast('뒤로가기를 한 번 더 누르면 종료돼요');
+  return 'handled';
+}
+const capApp = window.Capacitor?.Plugins?.App;
+if (capApp?.addListener) {
+  capApp.addListener('backButton', () => { if (handleBack() === 'exit') capApp.exitApp(); });
+} else {
+  // 브라우저: 안전 칸을 하나 더 쌓아 두고 뒤로가기를 가로챈다
+  history.replaceState({ base: true }, '');
+  history.pushState({ guard: true }, '');
+  window.addEventListener('popstate', () => {
+    if (handleBack() === 'exit') return; // 더 뒤로 가면 브라우저가 알아서 떠난다
+    history.pushState({ guard: true }, '');
+  });
+}
+
 // 전체화면: 브라우저는 사용자 입력이 있어야 허용하므로 첫 터치에서 켠다 (앱/설치형은 이미 전체화면이라 무시됨).
 function enterFullscreen() {
   const el = document.documentElement;
@@ -260,5 +290,6 @@ document.addEventListener('pointerup', enterFullscreen, { once: true });
 app.innerHTML = `${spriteSvg()}<div class="view" id="view"></div><div id="navwrap"></div>`;
 applyTheme();
 render();
+watchFocus(app);
 void currentStage; void CHARS;
 window.__gamsung = { ctx, get battle() { return battle; } }; // 개발/검증용 접근점
