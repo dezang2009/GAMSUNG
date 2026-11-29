@@ -32,7 +32,7 @@ export class BattleView {
       <div class="battle-art" id="b-art">
         <img class="cover" src="${stage.art}" alt="${esc(stage.name)}" style="object-position:50% 12%">
         <div class="fade"></div>
-        <div class="chips"><span class="chip">영업팀 ${stage.floor}F · ${stage.exam ? '승진 시험' : '스테이지'}</span><span class="chip" id="b-turn"></span></div>
+        <div class="chips"><span class="chip">${stage.event ? '이벤트' : `영업팀 ${stage.floor}F · ${stage.exam ? '승진 시험' : '스테이지'}`}</span><span class="chip" id="b-turn"></span></div>
         <div class="hpwrap">
           <div class="namerow"><span class="en">${esc(stage.name)}</span><span class="el">Lv.${stage.lv}</span></div>
           <div class="intentrow"><span class="intent" id="b-intent"></span></div>
@@ -131,7 +131,7 @@ export class BattleView {
     const idx = b.field.length - b.queue.length + 1;
     const items = Object.keys(b.itemStart).map((id) => {
       const n = b.items[id] ?? 0, it = ITEMS[id];
-      return `<button class="itbtn" data-act="b-item" data-id="${id}" ${n > 0 && !this.auto ? '' : 'disabled'}>${icon(it.icon)}<span>${it.name}<small>${n}회</small></span></button>`;
+      return `<button class="itbtn" data-act="b-item" data-id="${id}" ${n > 0 && !this.auto ? '' : 'disabled'}><img class="pxi" src="${it.img}" alt=""><span>${it.name}<small>${n}회</small></span></button>`;
     }).join('');
     const pad = Object.keys(b.itemStart).length < 2 ? '<span class="itbtn" style="visibility:hidden"></span>'.repeat(2 - Object.keys(b.itemStart).length) : '';
     return `<div class="gauge-top"><b>${esc(m.name)}의 ${m.stunned ? '차례' : '공격'}</b><span>${idx} / ${b.field.length} · 초록 구간에서 멈추세요</span></div>
@@ -285,7 +285,7 @@ export class BattleView {
       <button class="opt" data-act="b-item-target" data-id="${id}" data-slot="${m.slot}">
         <div class="th" style="width:44px;height:44px"><img src="${CHARS[m.id].art}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 6%;border-radius:8px"></div>
         <div class="tx"><b>${esc(m.name)}</b><small>HP ${m.hp} / ${m.maxHp}</small></div></button>`).join('');
-    openOverlay(`<div class="sheet" role="dialog" aria-label="${it.name} 대상"><h2>${it.name}</h2><div class="sub">${esc(it.desc)} 누구에게 쓸까요? (이번 차례 공격은 대신 못 해요)</div>${rows}<button class="btn2" data-act="close-overlay">취소</button></div>`);
+    openOverlay(`<div class="sheet" role="dialog" aria-label="${it.name} 대상"><h2>${it.name}</h2><div class="sub">${esc(it.desc)} 누구에게 쓸까요? (쓴 뒤에도 공격할 수 있어요)</div>${rows}<button class="btn2" data-act="close-overlay">취소</button></div>`);
   }
 
   askFlee() {

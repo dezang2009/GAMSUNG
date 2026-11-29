@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY } from '../js/game/progress.js';
+import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY, isStageUnlocked, charView, promoteChar, useGrowthItem } from '../js/game/progress.js';
 import { createBattle, act } from '../js/game/battle.js';
 import { stageById, ZONES } from '../js/data/stages.js';
 
@@ -51,10 +51,10 @@ test('쓴 아이템은 인벤토리에서 빠진다', () => {
   const stage = stageById('sales-1');
   const b = createBattle({ team: s.team, chars: s.chars, stage, items: s.items, seed: 1 });
   b.members[0].hp = 10;
-  act(b, { type: 'item', id: 'coffee', target: 0 });
+  act(b, { type: 'item', id: 'sleeppill', target: 0 });
   b.enemy.hp = 1; act(b, { type: 'attack', judge: 'good' });
   applyBattleResult(s, stage, b, () => 1);
-  assert.equal(s.items.coffee, 4); // 3 - 1 사용 + 첫 클리어 드랍 2
+  assert.equal(s.items.sleeppill, 1); // 2 - 1 사용 (rng=1이라 드랍 없음)
 });
 
 test('스테이지는 순서대로 열린다', () => {
@@ -80,7 +80,7 @@ test('5층을 처음 이기면 대리 승진, 기획팀 개방, 동료 획득', 
 
 test('편성 정리: 없는 캐릭터 제거, 중복 제거, 리더 보정, 아이템 2종 제한', () => {
   const s = defaultState();
-  const t = normalizeTeam(s, { slots: ['kimjihun', 'kimjihun', 'ghost', null, null, null], leader: 'ghost', items: ['coffee', 'tonic', 'vitamin'] });
+  const t = normalizeTeam(s, { slots: ['kimjihun', 'kimjihun', 'ghost', null, null, null], leader: 'ghost', items: ['coffee', 'sleeppill', 'vitamin'] });
   assert.deepEqual(t.slots, ['kimjihun', null, null, null, null, null]);
   assert.equal(t.leader, 'kimjihun');
   assert.equal(t.items.length, 2);
@@ -106,7 +106,7 @@ test('저장/불러오기, 깨진 저장은 기본값', () => {
 
 test('v1 저장 이전: 레벨/월급/클리어 유지, 깬 층의 동료를 받는다', () => {
   const st = storage();
-  st.m.set('gamsung.save.v1', JSON.stringify({ v: 1, theme: 'light', level: 8, exp: 12, rank: 'assoc', gold: 22700, items: { coffee: 5, tonic: 2 },
+  st.m.set('gamsung.save.v1', JSON.stringify({ v: 1, theme: 'light', level: 8, exp: 12, rank: 'assoc', gold: 22700, items: { coffee: 5, sleeppill: 2 },
     cleared: Object.fromEntries(ZONES[0].stages.map((x) => [x.id, { stars: 2, count: 1 }])), unlocked: { planning: true }, selected: 'sales-5' }));
   const s = loadState(st);
   assert.equal(s.v, 2);
@@ -115,4 +115,45 @@ test('v1 저장 이전: 레벨/월급/클리어 유지, 깬 층의 동료를 받
   for (const id of ['parkminsu', 'choisujin', 'kangjunho', 'hannari', 'leedohyun']) assert.ok(s.chars[id], id);
   assert.equal(s.team.slots.filter(Boolean).length, 6);
   assert.equal(migrateV1({ v: 1 }).chars.kimjihun.lv, 1);
+});
+
+test('드랍: 강화봉투 확률과 2~5개, 지원 30%, 강화축제는 더 높은 확률', () => {
+  const s = defaultState(); const before = { ...s.items };
+  clear(s, 'sales-1', () => 0); // rng=0 → 전부 당첨, 양은 2개
+  assert.equal(s.items.env_white, before.env_white + 2);
+  assert.equal(s.items.env_red, before.env_red + 2);
+  const s2 = defaultState(); s2.cleared['sales-1'] = { stars: 1, count: 1 };
+  const r = clear(s2, 'ev-growth', () => 0.2); // 일반은 15% 미만만, 축제는 40/25/15%
+  assert.ok(r.items.env_white >= 2 && r.items.env_yellow >= 2 && !r.items.env_red);
+  assert.ok(Object.values(r.items).every((n) => n >= 2 && n <= 5));
+});
+
+test('연말결산: NORMAL은 기념주화, HARD는 트로피를 1개씩 주고 이벤트는 sales-1 클리어 후 열린다', () => {
+  const s = defaultState();
+  const ev = stageById('ev-year-kimjihun-normal');
+  assert.equal(isStageUnlocked(s, ev), false);
+  s.cleared['sales-1'] = { stars: 1, count: 1 };
+  assert.equal(isStageUnlocked(s, ev), true);
+  clear(s, 'ev-year-kimjihun-normal'); clear(s, 'ev-year-kimjihun-hard'); clear(s, 'ev-year-kimjihun-hard');
+  assert.equal(s.items['coin:kimjihun'], 1);
+  assert.equal(s.items['trophy:kimjihun'], 2);
+});
+
+test('진급: 주화 10개 → 승진형, 트로피 10개 → 완성형, 능력치 상승', () => {
+  const s = defaultState();
+  const hp0 = charView(s, 'kimjihun').stats.hp;
+  assert.equal(promoteChar(s, 'kimjihun'), false);
+  s.items['coin:kimjihun'] = 10; s.items['trophy:kimjihun'] = 10;
+  assert.ok(promoteChar(s, 'kimjihun'));
+  assert.equal(s.chars.kimjihun.tier, 1); assert.equal(s.items['coin:kimjihun'], 0);
+  assert.ok(charView(s, 'kimjihun').stats.hp > hp0);
+  assert.ok(promoteChar(s, 'kimjihun'));
+  assert.equal(promoteChar(s, 'kimjihun'), false); // 최고 단계
+});
+
+test('강화봉투: 경험치 20/50/100', () => {
+  const s = defaultState(); s.items.env_white = 1; s.items.env_red = 1;
+  assert.equal(useGrowthItem(s, 'env_white', 'kimjihun').gain, 20);
+  assert.equal(useGrowthItem(s, 'env_red', 'kimjihun').gain, 100);
+  assert.equal(useGrowthItem(s, 'env_red', 'kimjihun'), null); // 없음
 });

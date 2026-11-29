@@ -2,6 +2,7 @@
 // 적 능력치는 이미지 시트의 숫자를 그대로 쓰지 않고 초반 밸런스에 맞게 조정한 값이다.
 // (시트 원본은 data/characters.source.json)
 
+import { CHARS } from './characters.js';
 export { MAX_LEVEL, RANKS } from './characters.js';
 export { ITEMS, START_ITEMS } from './items.js';
 
@@ -75,5 +76,27 @@ export const ZONES = [
 ];
 
 export const ALL_STAGES = ZONES.flatMap((z) => z.stages);
-// 최초 클리어 동료 보상(임시 배정): ally 필드. 획득 순서는 나중에 확정한다.
-export const stageById = (id) => ALL_STAGES.find((s) => s.id === id);
+
+// ---- 이벤트 스테이지 ----
+// 기존 몬스터(그림·스킬)를 재활용해 능력치만 올린 판이다. 일반 스테이지보다 어렵게 잡는다.
+// event: 'growth'(강화축제) | 'support'(지원축제) | 'year'(캐릭터별 연말결산, mode: normal|hard)
+const base = (id) => ALL_STAGES.find((s) => s.id === id);
+function scaled(src, o) {
+  const k = o.k;
+  return {
+    ...src, id: o.id, event: o.event, mode: o.mode, charId: o.charId, name: o.name, title: o.title,
+    ally: undefined, exam: undefined, boss: undefined, floor: undefined,
+    lv: src.lv + (o.lv ?? 0), hp: Math.round(src.hp * k.hp), atk: Math.round(src.atk * k.atk), def: Math.round(src.def * k.def), agi: src.agi + (o.agi ?? 0),
+    exp: Math.round(src.exp * (o.exp ?? 1)), pay: Math.round(src.pay * (o.pay ?? 1)),
+  };
+}
+export const EVENT_STAGES = [
+  scaled(base('sales-3'), { id: 'ev-growth', event: 'growth', name: '강화축제', title: '봉투가 쏟아지는 사내 축제', k: { hp: 1.5, atk: 1.3, def: 1.25 }, lv: 2, agi: 2, exp: 1.3, pay: 1.4 }),
+  scaled(base('sales-4'), { id: 'ev-support', event: 'support', name: '지원축제', title: '복지 물품이 쏟아지는 사내 축제', k: { hp: 1.5, atk: 1.3, def: 1.25 }, lv: 2, agi: 2, exp: 1.3, pay: 1.4 }),
+  ...Object.values(CHARS).flatMap((c) => [
+    scaled(base('sales-2'), { id: `ev-year-${c.id}-normal`, event: 'year', mode: 'normal', charId: c.id, name: `${c.name}의 연말결산`, title: 'NORMAL', k: { hp: 1.3, atk: 1.15, def: 1.1 }, lv: 1, exp: 1.2, pay: 1.2 }),
+    scaled(base('sales-4'), { id: `ev-year-${c.id}-hard`, event: 'year', mode: 'hard', charId: c.id, name: `${c.name}의 연말결산`, title: 'HARD', k: { hp: 1.7, atk: 1.4, def: 1.3 }, lv: 3, agi: 3, exp: 1.6, pay: 1.8 }),
+  ]),
+];
+export const EVENT_UNLOCK_STAGE = 'sales-1'; // 이 스테이지를 깨면 이벤트가 열린다
+export const stageById = (id) => ALL_STAGES.find((s) => s.id === id) ?? EVENT_STAGES.find((s) => s.id === id);

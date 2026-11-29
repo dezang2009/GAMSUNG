@@ -1,10 +1,12 @@
 import { spriteSvg } from './ui/icons.js';
-import { loadState, saveState, defaultState, currentStage, isStageUnlocked, normalizeTeam, autoFormation } from './game/progress.js';
+import { loadState, saveState, defaultState, currentStage, isStageUnlocked, normalizeTeam, autoFormation, useGrowthItem, promoteChar } from './game/progress.js';
+import { GROWTH } from './data/items.js';
+import { playBars } from './ui/anim.js';
 import { HERO_ID, CHARS } from './data/characters.js';
 import { stageById } from './data/stages.js';
 import {
   homeScreen, stageScreen, characterScreen, monsterScreen, bagScreen, companyScreen, formationScreen, resultScreen,
-  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet,
+  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet,
 } from './ui/screens.js';
 import { BattleView } from './ui/battleView.js';
 import { openOverlay, closeOverlay, toast } from './ui/modal.js';
@@ -15,7 +17,7 @@ const params = new URLSearchParams(location.search);
 let seedCounter = params.has('seed') ? Number(params.get('seed')) : null;
 
 const state = loadState(storage);
-const ui = { screen: 'home', selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
+const ui = { screen: 'home', zone: 'sales', expAnim: null, selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
 let battle = null;
 
 const ctx = { state, ui, save: () => saveState(storage, state), go, startBattle, toast };
@@ -31,10 +33,19 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', state.theme === 'dark' ? '#0E0C0A' : '#F4F1EA');
 }
 
+// 화면 전환 방향: 하위 화면으로 들어가면 오른쪽에서, 돌아오면 왼쪽에서, 탭 이동은 페이드+살짝 이동
+const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, company: 0, monster: 1, formation: 1, battle: 2, result: 3 };
+let enterAnim = null;
 function render() {
   const s = ui.screen;
   const html = s === 'battle' ? battle.html() : SCREENS[s](ctx);
-  document.getElementById('view').innerHTML = html;
+  const view = document.getElementById('view');
+  view.innerHTML = html;
+  if (enterAnim) {
+    view.firstElementChild?.setAttribute('data-enter', enterAnim);
+    enterAnim = null;
+  }
+  playBars(view);
   document.getElementById('navwrap').innerHTML = NAV_SCREENS.has(s) ? navHtml(s) : '';
   if (s === 'battle') battle.mount();
   if (s === 'stage') centerSelected();
@@ -43,14 +54,16 @@ function render() {
 function centerSelected() {
   const list = document.getElementById('stage-list');
   const sel = list?.querySelector('.row.sel');
-  if (list && sel) list.scrollTop = sel.offsetTop - list.clientHeight / 2 + sel.clientHeight / 2;
+  if (list && sel) list.scrollTop += sel.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - sel.clientHeight) / 2;
 }
 
 function go(screen) {
+  const a = DEPTH[ui.screen] ?? 0, b = DEPTH[screen] ?? 0;
+  if (screen !== ui.screen) enterAnim = b > a ? 'forward' : b < a ? 'back' : 'tab';
   if (ui.screen === 'battle') { battle?.destroy(); battle = null; }
   closeOverlay();
   ui.screen = screen;
-  if (screen === 'stage') ui.selected = state.selected;
+  if (screen === 'stage') { if (!stageById(ui.selected)?.event) ui.selected = state.selected; ui.zone = stageById(ui.selected)?.event ? 'event' : 'sales'; }
   render();
 }
 
@@ -67,7 +80,8 @@ function startBattle(stageId) {
   if (!stage || !isStageUnlocked(state, stage)) { toast('이전 스테이지를 먼저 깨야 해요'); return; }
   closeOverlay();
   battle?.destroy();
-  state.selected = stage.id;
+  if (!stage.event) state.selected = stage.id;
+  ui.selected = stage.id;
   ctx.save();
   battle = new BattleView(ctx, stage, seedCounter == null ? undefined : seedCounter++);
   ui.screen = 'battle';
@@ -119,10 +133,16 @@ app.addEventListener('click', (e) => {
     case 'pick-stage': {
       const list = document.getElementById('stage-list');
       const top = list?.scrollTop ?? 0;
-      ui.selected = el.dataset.id; state.selected = el.dataset.id; ctx.save();
+      ui.selected = el.dataset.id; if (!stageById(el.dataset.id).event) { state.selected = el.dataset.id; ctx.save(); }
       render();
       const nl = document.getElementById('stage-list');
       if (nl) nl.scrollTop = top;
+      break;
+    }
+    case 'zone-tab': {
+      ui.zone = el.dataset.zone;
+      ui.selected = ui.zone === 'event' ? 'ev-growth' : state.selected;
+      render();
       break;
     }
     case 'monster': ui.monsterId = el.dataset.id; go('monster'); break;
@@ -135,7 +155,22 @@ app.addEventListener('click', (e) => {
       openOverlay(skillSheet(skills[Number(el.dataset.i)]));
       break;
     }
-    case 'pick-char': ui.charId = el.dataset.id; render(); break;
+    case 'pick-char': ui.charId = el.dataset.id; ui.expAnim = null; render(); break;
+    case 'bag-item': openOverlay(bagItemSheet(ctx, el.dataset.key)); break;
+    case 'use-growth': {
+      const r = useGrowthItem(state, el.dataset.item, el.dataset.id);
+      if (!r) { toast('지금은 쓸 수 없어요'); break; }
+      ctx.save();
+      ui.charId = el.dataset.id; ui.expAnim = r;
+      const fromBag = el.dataset.from === 'bag';
+      if (fromBag) { closeOverlay(); ui.screen = 'character'; enterAnim = 'tab'; }
+      render();
+      toast(`${CHARS[r.id].name} 경험치 +${GROWTH[el.dataset.item].exp}${r.lvAfter > r.lvBefore ? ` · Lv.${r.lvAfter} 레벨 업!` : ''}`);
+      break;
+    }
+    case 'promote':
+      if (promoteChar(state, el.dataset.id)) { ctx.save(); ui.expAnim = null; render(); toast(`${CHARS[el.dataset.id].name} 진급 완료!`); }
+      break;
     case 'trait-info': openOverlay(traitSheet(el.dataset.id)); break;
 
     // ---- 편성 ----
@@ -188,6 +223,16 @@ app.addEventListener('click', (e) => {
     default:
   }
 });
+
+// 전체화면: 브라우저는 사용자 입력이 있어야 허용하므로 첫 터치에서 켠다 (앱/설치형은 이미 전체화면이라 무시됨).
+function enterFullscreen() {
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    screen.orientation?.lock?.('portrait').catch(() => {});
+  } catch { /* 지원하지 않는 환경은 무시 */ }
+}
+document.addEventListener('pointerup', enterFullscreen, { once: true });
 
 app.innerHTML = `${spriteSvg()}<div class="view" id="view"></div><div id="navwrap"></div>`;
 applyTheme();

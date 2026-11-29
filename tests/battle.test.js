@@ -6,7 +6,7 @@ import { stageById } from '../js/data/stages.js';
 import { CHARS, TRAITS } from '../js/data/characters.js';
 
 const chars = (lv = 5) => Object.fromEntries(Object.keys(CHARS).map((id) => [id, { lv, exp: 0 }]));
-const mk = ({ slots = ['kimjihun', null, null, null, null, null], leader = 'kimjihun', stageId = 'sales-1', seed = 1, lv = 5, items = ['coffee', 'tonic'], inv = { coffee: 3, tonic: 2, vitamin: 1, energy: 1 } } = {}) =>
+const mk = ({ slots = ['kimjihun', null, null, null, null, null], leader = 'kimjihun', stageId = 'sales-1', seed = 1, lv = 5, items = ['coffee', 'sleeppill'], inv = { coffee: 3, sleeppill: 2, vitamin: 1, energy: 1 } } = {}) =>
   createBattle({ team: { slots, leader, items }, chars: chars(lv), stage: stageById(stageId), items: inv, seed });
 const good = { type: 'attack', judge: 'good' };
 
@@ -115,19 +115,31 @@ test('체력단련은 연결됐을 때 최대 HP를 올린다', () => {
 });
 
 test('아이템: 종류당 최대 2회, 보유 수량 이내, 사용 후 차감량 계산', () => {
-  const b = mk({ inv: { coffee: 5, tonic: 1 } });
-  assert.deepEqual(b.items, { coffee: 2, tonic: 1 });
+  const b = mk({ inv: { coffee: 5, sleeppill: 1 }, items: ['coffee', 'sleeppill'] });
+  assert.deepEqual(b.items, { coffee: 2, sleeppill: 1 });
   b.members[0].hp = 10;
-  assert.ok(act(b, { type: 'item', id: 'coffee', target: 0 }).ok);
-  assert.equal(b.items.coffee, 1);
-  assert.ok(b.members[0].hp > 10);
-  assert.deepEqual(itemsUsed(b), { coffee: 1 });
+  assert.ok(act(b, { type: 'item', id: 'sleeppill', target: 0 }).ok);
+  assert.equal(b.items.sleeppill, 0);
+  assert.equal(b.members[0].hp, 10 + Math.round(b.members[0].maxHp * 0.3)); // 최대 체력의 30%
+  assert.deepEqual(itemsUsed(b), { sleeppill: 1 });
   assert.equal(act(b, { type: 'item', id: 'vitamin' }).reason, 'item'); // 고르지 않은 아이템
 });
 
+test('지원 아이템은 행동을 소모하지 않고, 이번 턴 출전 전원의 공격력을 올린다', () => {
+  const b = mk({ slots: ['kimjihun', 'parkminsu', null, null, null, null], inv: { coffee: 2, vitamin: 2 }, items: ['coffee', 'vitamin'] });
+  const before = derive(b, b.members[1]).atk;
+  const first = actor(b);
+  const r = act(b, { type: 'item', id: 'vitamin' });
+  assert.ok(r.ok && r.free);
+  assert.equal(actor(b), first); // 같은 캐릭터가 이어서 공격
+  assert.ok(derive(b, b.members[1]).atk > before * 1.2);
+  act(b, { type: 'attack', judge: 'good' }); act(b, { type: 'attack', judge: 'good' });
+  assert.equal(derive(b, b.members[1]).atk, before); // 다음 턴엔 사라짐
+});
+
 test('아이템은 최대 2종만 가져갈 수 있다', () => {
-  const b = mk({ items: ['coffee', 'tonic', 'vitamin'] });
-  assert.deepEqual(Object.keys(b.items).sort(), ['coffee', 'tonic']);
+  const b = mk({ items: ['coffee', 'sleeppill', 'vitamin'] });
+  assert.deepEqual(Object.keys(b.items).sort(), ['coffee', 'sleeppill']);
 });
 
 test('낙천: 연결돼 있으면 쓰러질 때 HP 1로 한 번 버틴다', () => {

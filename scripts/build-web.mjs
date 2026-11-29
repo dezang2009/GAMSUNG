@@ -7,5 +7,5 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const out = resolve(root, 'www');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-for (const p of ['index.html', 'css', 'js', 'assets']) cpSync(resolve(root, p), resolve(out, p), { recursive: true });
+for (const p of ['index.html', 'manifest.webmanifest', 'css', 'js', 'assets']) cpSync(resolve(root, p), resolve(out, p), { recursive: true });
 console.log('www/ 준비 완료');

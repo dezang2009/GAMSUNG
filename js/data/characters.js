@@ -114,11 +114,17 @@ export const RANKS = {
 
 // 레벨별 능력치: 주인공의 성장 폭에 각자의 기본 능력치 비율을 곱한다.
 const HERO_GROWTH = { hp: 14, atk: 3, def: 1.5, agi: 1 };
-export function charStats(id, level, rankId = 'staff') {
+// 진급 단계: 일반형 > 승진형 > 완성형. 능력치 배율이 붙는다.
+export const TIERS = [
+  { id: 0, name: '일반형', mult: 1 },
+  { id: 1, name: '승진형', mult: 1.2 },
+  { id: 2, name: '완성형', mult: 1.45 },
+];
+export function charStats(id, level, rankId = 'staff', tier = 0) {
   const c = CHARS[id], hb = CHARS[HERO_ID].base, n = level - 1;
   const out = {};
   for (const k of ['hp', 'atk', 'def', 'agi']) {
-    out[k] = Math.round(c.base[k] + HERO_GROWTH[k] * (c.base[k] / hb[k]) * n) + (c.hero ? RANKS[rankId].bonus[k] : 0);
+    out[k] = Math.round((c.base[k] + HERO_GROWTH[k] * (c.base[k] / hb[k]) * n) * (TIERS[tier]?.mult ?? 1)) + (c.hero ? RANKS[rankId].bonus[k] : 0);
   }
   return out;
 }

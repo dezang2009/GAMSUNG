@@ -22,7 +22,7 @@ function makeMember(slot, id, info, rank) {
   const c = CHARS[id];
   return {
     slot, id, name: c.name, dept: c.dept, lv: info.lv,
-    base: charStats(id, info.lv, rank),
+    base: charStats(id, info.lv, rank, info.tier ?? 0),
     hp: 0, maxHp: 0,
     traits: [...c.traits],
     effects: [], dots: [],
@@ -229,6 +229,9 @@ export function act(b, action) {
     }
     b.items[it.id] -= 1;
     doItem(b, m, it, tgt, events);
+    // 지원 아이템은 행동을 소모하지 않는다: 같은 캐릭터가 이어서 공격할 수 있다.
+    if (b.enemy.hp <= 0) return finish(b, 'win', events);
+    return { ok: true, events, free: true };
   } else return { ok: false, reason: 'unknown' };
 
   b.queue.shift();
@@ -275,15 +278,15 @@ function healMember(b, user, tgt, amount, events, name) {
 
 function doItem(b, m, it, tgt, events) {
   const e = it.effect;
-  if (e.kind === 'heal') healMember(b, m, tgt, e.amount, events, it.name);
-  else if (e.kind === 'healGroup') {
-    for (const s of b.field) { const t = b.members[s]; if (t && !t.down) healMember(b, m, t, e.amount, events, it.name); }
-  } else if (e.kind === 'buff') {
-    addEffect(b, tgt, `item-${it.id}`, it.name, e.mods, e.turns);
-    push(b, events, { type: 'status', target: tgt.slot, text: `${m.name}: ${it.name}! ${tgt.name}의 ${e.turns}턴 동안 ${modText(e.mods)}.` });
+  if (e.kind === 'healPct') healMember(b, m, tgt, Math.round(tgt.maxHp * e.pct / 100), events, it.name);
+  else if (e.kind === 'buff') {
+    // 이번 턴 출전한 캐릭터 전원에게, 이번 턴이 끝날 때까지
+    for (const s of b.field) {
+      const t = b.members[s];
+      if (t && !t.down) addEffect(b, t, `item-${it.id}`, it.name, e.mods, 1, false);
+    }
+    push(b, events, { type: 'status', target: m.slot, text: `${m.name}: ${it.name}! 이번 턴 출전 전원 ${modText(e.mods)}.` });
   }
-  m.st.streak = 0;
-  if (linked(b, m, 'tidy')) m.st.nextBonus = true;
 }
 
 // 다음 행동할 캐릭터로 넘어가고, 모두 끝났으면 적 행동과 턴 종료를 처리한다.
@@ -402,8 +405,7 @@ export function autoChoose(b) {
   const field = b.field.map((s) => b.members[s]).filter((x) => x && !x.down);
   const low = field.slice().sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
   if (low && low.hp / low.maxHp < 0.4) {
-    for (const id of ['coffee', 'tonic']) if ((b.items[id] ?? 0) > 0) return { type: 'item', id, target: low.slot };
-    if ((b.items.vitamin ?? 0) > 0) return { type: 'item', id: 'vitamin' };
+    for (const id of ['sleeppill', 'bonus']) if ((b.items[id] ?? 0) > 0) return { type: 'item', id, target: low.slot };
   }
   return { type: 'attack', judge: 'good' };
 }

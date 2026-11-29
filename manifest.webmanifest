@@ -1,0 +1,10 @@
+{
+  "name": "직장인 RPG",
+  "short_name": "직장인RPG",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0E0C0A",
+  "theme_color": "#0E0C0A"
+}
