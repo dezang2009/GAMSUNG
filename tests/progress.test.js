@@ -19,16 +19,14 @@ test('1층 첫 클리어: 전원 경험치, 월급, 동료 획득', () => {
   const s = defaultState();
   const r = clear(s, 'sales-1');
   assert.equal(r.firstClear, true);
-  assert.equal(r.newAlly, 'parkminsu');
-  assert.ok(s.chars.parkminsu);
-  assert.equal(s.team.slots[1], 'parkminsu'); // 빈 칸에 자동 배치
+  assert.equal(r.newAlly, null); // 메인 스테이지는 동료를 주지 않는다(헤드헌터로만 영입)
   assert.equal(r.chars.length, 1);
   assert.equal(r.chars[0].gain, stageById('sales-1').exp);
   assert.ok(s.gold > 0);
 });
 
-test('복습은 절반 보상, 동료는 다시 안 준다', () => {
-  const s = defaultState();
+test('복습은 절반 보상', () => {
+  const s = defaultState(); grantAlly(s, 'parkminsu');
   clear(s, 'sales-1');
   const again = clear(s, 'sales-1', () => 0);
   assert.equal(again.exp, Math.round(stageById('sales-1').exp / 2));
@@ -39,6 +37,7 @@ test('복습은 절반 보상, 동료는 다시 안 준다', () => {
 test('경험치는 출전한 파티 전원이 같은 양을 받고 레벨업한다', () => {
   const s = defaultState();
   clear(s, 'sales-1');
+  grantAlly(s, 'parkminsu');
   s.chars.parkminsu.exp = expForNext(s.chars.parkminsu.lv) - 1;
   const r = clear(s, 'sales-1', () => 0);
   assert.ok(r.chars.every((c) => c.gain === r.exp));
@@ -75,7 +74,7 @@ test('5층을 처음 이기면 대리 승진, 기획팀 개방, 동료 획득', 
   assert.equal(r.promoted, true);
   assert.equal(s.rank, 'assoc');
   assert.equal(s.unlocked.planning, true);
-  assert.equal(r.newAlly, 'leedohyun');
+  assert.equal(r.newAlly, null);
 });
 
 test('편성 정리: 없는 캐릭터 제거, 중복 제거, 리더 보정, 아이템 2종 제한', () => {
@@ -112,8 +111,8 @@ test('v1 저장 이전: 레벨/월급/클리어 유지, 깬 층의 동료를 받
   assert.equal(s.v, 2);
   assert.equal(s.chars.kimjihun.lv, 8);
   assert.equal(s.rank, 'assoc'); assert.equal(s.gold, 22700); assert.equal(s.theme, 'light');
-  for (const id of ['parkminsu', 'choisujin', 'kangjunho', 'hannari', 'leedohyun']) assert.ok(s.chars[id], id);
-  assert.equal(s.team.slots.filter(Boolean).length, 6);
+  assert.equal(Object.keys(s.chars).length, 1); // 동료는 헤드헌터로만 영입
+  assert.equal(s.team.slots.filter(Boolean).length, 1);
   assert.equal(migrateV1({ v: 1 }).chars.kimjihun.lv, 1);
 });
 
@@ -188,4 +187,22 @@ test('강화봉투: 경험치 20/50/100', () => {
   assert.equal(useGrowthItem(s, 'env_white', 'kimjihun').gain, 20);
   assert.equal(useGrowthItem(s, 'env_red', 'kimjihun').gain, 100);
   assert.equal(useGrowthItem(s, 'env_red', 'kimjihun'), null); // 없음
+});
+
+test('헤드헌터: 1~9단계는 아이템, 10단계 첫 클리어에 영입, 순서대로 열림', () => {
+  const s = defaultState(); s.cleared['sales-1'] = { stars: 1, count: 1 };
+  assert.equal(isStageUnlocked(s, stageById('ev-hh-parkminsu-1')), true);
+  assert.equal(isStageUnlocked(s, stageById('ev-hh-parkminsu-2')), false);
+  for (let n = 1; n <= 9; n++) { const r = clear(s, `ev-hh-parkminsu-${n}`, () => 0); assert.equal(r.newAlly, null); assert.ok(Object.keys(r.items).length); }
+  assert.equal(isStageUnlocked(s, stageById('ev-hh-parkminsu-10')), true);
+  assert.equal(s.chars.parkminsu, undefined);
+  const last = clear(s, 'ev-hh-parkminsu-10', () => 1);
+  assert.equal(last.newAlly, 'parkminsu'); assert.ok(s.chars.parkminsu);
+  assert.equal(clear(s, 'ev-hh-parkminsu-10', () => 1).newAlly, null); // 다시 깨도 중복 영입 없음
+});
+
+test('헤드헌터 난이도: 뒤에 영입할수록, 단계가 오를수록 강하다', () => {
+  const p = (c, n) => stageById(`ev-hh-${c}-${n}`);
+  assert.ok(p('parkminsu', 10).hp > p('parkminsu', 1).hp);
+  assert.ok(p('jeongdaeun', 1).atk > p('parkminsu', 10).atk);
 });

@@ -44,6 +44,7 @@ export const stagePower = (stage) => powerOf(stage);
 export function isStageUnlocked(state, stage) {
   if (stage.event) {
     if (!state.cleared[EVENT_UNLOCK_STAGE]) return false;
+    if (stage.event === 'hh') return stage.n === 1 || Boolean(state.cleared[`ev-hh-${stage.charId}-${stage.n - 1}`]); // 앞 단계를 깨야 다음이 열림
     if (!stage.charId) return true;
     if (!state.chars[stage.charId]) return false;
     return stage.mode !== 'hard' || Boolean(state.cleared[`ev-year-${stage.charId}-normal`]); // HARD는 NORMAL 클리어 후
@@ -118,7 +119,7 @@ function addItem(state, sum, key, n) {
 }
 const amount = (rng) => DROP_AMOUNT[0] + Math.floor(rng() * (DROP_AMOUNT[1] - DROP_AMOUNT[0] + 1));
 
-// 클리어 보상 아이템 굴리기.
+// 클리어 보상 아이템 굴리기. (헤드헌터 1~10단계는 강화축제와 같은 확률로 강화봉투, 50%로 지원 아이템)
 // 일반: 강화봉투 종류별 확률(15/10/5%) + 지원 30%(무작위 한 종류). 강화축제: 40/25/15%. 지원축제: 지원 50%.
 // 연말결산: NORMAL은 기념주화, HARD는 트로피를 1개씩. 한 번에 얻는 양은 종류당 2~5개(연말결산 제외).
 function rollDrops(state, stage, sum, rng) {
@@ -126,9 +127,9 @@ function rollDrops(state, stage, sum, rng) {
     addItem(state, sum, promoKey(stage.mode === 'hard' ? 'trophy' : 'coin', stage.charId), 1);
     return;
   }
-  const growthCol = stage.event === 'growth' ? 1 : 0;
+  const growthCol = stage.event === 'growth' || stage.event === 'hh' ? 1 : 0;
   if (stage.event !== 'support') for (const id of GROWTH_IDS) if (rng() < GROWTH[id].rate[growthCol]) addItem(state, sum, id, amount(rng));
-  const supportRate = stage.event === 'support' ? FESTIVAL_DROP.support : stage.event === 'growth' ? 0 : NORMAL_DROP.support;
+  const supportRate = stage.event === 'support' || stage.event === 'hh' ? FESTIVAL_DROP.support : stage.event === 'growth' ? 0 : NORMAL_DROP.support;
   if (supportRate && rng() < supportRate) addItem(state, sum, SUPPORT_IDS[Math.floor(rng() * SUPPORT_IDS.length)], amount(rng));
 }
 
@@ -208,7 +209,7 @@ export function applyBattleResult(state, stage, b, rng = Math.random) {
 
   state.cleared[stage.id] = { stars: Math.max(prev?.stars ?? 0, b.stars), count: (prev?.count ?? 0) + 1 };
 
-  if (!prev && !stage.event && stage.ally && grantAlly(state, stage.ally)) sum.newAlly = stage.ally;
+  if (!prev && stage.event === 'hh' && stage.final && grantAlly(state, stage.charId)) sum.newAlly = stage.charId; // 헤드헌터 마지막 단계: 영입
   if (!stage.event && stage.exam && !prev && state.rank === 'staff') {
     state.rank = 'assoc';
     state.unlocked.planning = true;

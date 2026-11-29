@@ -8,6 +8,7 @@ import { applyBattleResult } from '../game/progress.js';
 import { GROUPS } from '../game/party.js';
 import { openOverlay, closeOverlay, toast } from './modal.js';
 import { esc } from './screens.js';
+import { ZONE_NAME } from '../data/stages.js';
 
 const STAT = { atk: '공격력', def: '방어력', agi: '행동력' };
 const JTEXT = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' };
@@ -32,7 +33,7 @@ export class BattleView {
       <div class="battle-art" id="b-art">
         <img class="cover" src="${stage.art}" alt="${esc(stage.name)}" style="object-position:50% 12%">
         <div class="fade"></div>
-        <div class="chips"><span class="chip">${stage.event ? '이벤트' : `영업팀 ${stage.floor}F · ${stage.exam ? '승진 시험' : '스테이지'}`}</span><span class="chip" id="b-turn"></span></div>
+        <div class="chips"><span class="chip">${stage.event ? '이벤트' : `${ZONE_NAME} ${stage.floor}F · ${stage.exam ? '승진 시험' : '스테이지'}`}</span><span class="chip" id="b-turn"></span></div>
         <div class="hpwrap">
           <div class="namerow"><span class="en">${esc(stage.name)}</span><span class="el">Lv.${stage.lv}</span></div>
           <div class="intentrow"><span class="intent" id="b-intent"></span></div>

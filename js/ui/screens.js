@@ -2,7 +2,7 @@
 import { icon, stars } from './icons.js';
 import { CHARS, HERO_ID, levelCap, DEPTS, TRAITS, RANKS, charStats } from '../data/characters.js';
 import { ITEMS, GROWTH, PROMO_KINDS, PROMO_COST, TIERS, itemInfo, promoKey } from '../data/items.js';
-import { ZONES, EVENT_STAGES, YEAR_ENEMY, stageById } from '../data/stages.js';
+import { ZONES, ZONE_NAME, EVENT_STAGES, YEAR_ENEMY, HH_ORDER, HH_COUNT, hhStagesOf, stageById } from '../data/stages.js';
 import { charView, expForNext, applyExp, growthExp, expToCap, stageStatus, currentStage, stagePower, teamPower, isStageUnlocked, promoInfo } from '../game/progress.js';
 import { linkPairs, deptCounts, leaderInfo, groupOfSlot } from '../game/party.js';
 
@@ -24,7 +24,7 @@ export function navHtml(active) {
 
 // 경험치 바: from→to(%)로 차오르는 애니메이션. up은 올라간 레벨 수(그만큼 바가 가득 찬 뒤 다시 시작). anim.js의 playBars가 재생한다.
 export const expBar = (from, to, up = 0) => `<div class="bar"><i data-from="${from.toFixed(1)}" data-to="${to.toFixed(1)}" data-up="${up}" style="width:${to.toFixed(1)}%;background:var(--ac)"></i></div>`;
-export const stageLabel = (st) => (st.event ? '이벤트' : `영업팀 ${st.floor}F`);
+export const stageLabel = (st) => (st.event ? '이벤트' : `${ZONE_NAME} ${st.floor}F`);
 const statRow = (ic, label, value) => `<div class="sv">${icon(ic)}<span>${label}</span><b>${value}</b></div>`;
 
 function skillCards(skills) {
@@ -53,7 +53,7 @@ export function homeScreen(ctx) {
         <button class="iconbtn" data-act="settings" aria-label="설정">${icon('settings')}</button>
       </div>
       <div class="home-info">
-        <div class="eyebrow-row"><span class="eyebrow">NEXT · 영업팀 ${stage.floor}F${stage.exam ? ' · 승진 시험' : ''}</span><span class="line"></span></div>
+        <div class="eyebrow-row"><span class="eyebrow">NEXT · ${ZONE_NAME} ${stage.floor}F${stage.exam ? ' · 승진 시험' : ''}</span><span class="line"></span></div>
         <span class="h-name">${esc(stage.name)}</span>
         <div class="meta-row"><span>${esc(stage.title)}</span><span class="hl">Lv.${stage.lv} · 권장 전투력 ${stagePower(stage)}</span></div>
       </div>
@@ -76,32 +76,39 @@ export function stageScreen(ctx) {
   const stat = stageStatus(state, sel);
   const zone = ZONES[0];
   const isEv = ui.zone === 'event';
+  const hhCur = (charId) => hhStagesOf(charId).find((h) => !state.cleared[h.id]) ?? hhStagesOf(charId)[HH_COUNT - 1];
   const evRows = () => {
-    const evs = EVENT_STAGES.filter((e) => (!e.charId || state.chars[e.charId]) && e.mode !== 'hard');
-    return evs.map((e) => {
+    const row = (e, { th, name, sb, right, on }) => {
       const st = stageStatus(state, e);
-      let sb = `Lv.${e.lv} · 권장 ${stagePower(e)}`;
-      if (e.event === 'growth') sb += ' · 강화봉투 드랍↑';
-      else if (e.event === 'support') sb += ' · 지원 아이템 드랍↑';
-      else {
-        const hardId = `ev-year-${e.charId}-hard`;
-        sb = `NORMAL ${state.cleared[e.id] ? '클리어' : '미클리어'} · HARD ${state.cleared[hardId] ? '클리어' : state.cleared[e.id] ? '도전 가능' : '잠김'}`;
-      }
-      const right = st === 'locked' ? icon('lock') : e.event === 'year' ? icon('chevron-right') : `<span class="state">${state.cleared[e.id] ? `${state.cleared[e.id].count}회` : '도전 가능'}</span>`;
-      const th = e.event === 'year' ? CHARS[e.charId].sprite : e.sprite;
-      return `<button class="row${e.id === sel.id ? ' sel' : ''}${st === 'locked' ? ' locked' : ''}" data-act="pick-stage" data-id="${e.id}"><div class="th"><img class="px" src="${th}" alt=""></div>
-        <div class="txt"><div class="nm">${esc(e.name)}</div><div class="sb">${sb}</div></div>${right}</button>`;
-    }).join('');
+      return `<button class="row${on ? ' sel' : ''}${st === 'locked' ? ' locked' : ''}" data-act="pick-stage" data-id="${e.id}"><div class="th"><img class="px" src="${th}" alt=""></div>
+        <div class="txt"><div class="nm">${name}</div><div class="sb">${sb}</div></div>${st === 'locked' ? icon('lock') : right}</button>`;
+    };
+    const out = [];
+    for (const e of EVENT_STAGES.filter((x) => x.event === 'growth' || x.event === 'support')) {
+      out.push(row(e, { th: e.sprite, name: esc(e.name), on: e.id === sel.id, right: `<span class="state">${state.cleared[e.id] ? `${state.cleared[e.id].count}회` : '도전 가능'}</span>`,
+        sb: `Lv.${e.lv} · 권장 ${stagePower(e)} · ${e.event === 'growth' ? '강화봉투' : '지원 아이템'} 드랍↑` }));
+    }
+    for (const id of HH_ORDER) {
+      const cur = hhCur(id), done = hhStagesOf(id).filter((h) => state.cleared[h.id]).length, owned = Boolean(state.chars[id]);
+      out.push(row(cur, { th: CHARS[id].sprite, name: `헤드헌터 · ${esc(CHARS[id].name)}`, on: sel.event === 'hh' && sel.charId === id,
+        sb: `${done}/${HH_COUNT} 클리어 · ${owned ? '영입 완료' : '영입 도전'}`, right: owned ? icon('check') : icon('chevron-right') }));
+    }
+    for (const e of EVENT_STAGES.filter((x) => x.event === 'year' && x.mode === 'normal' && state.chars[x.charId])) {
+      const hardId = `ev-year-${e.charId}-hard`;
+      out.push(row(e, { th: CHARS[e.charId].sprite, name: esc(e.name), on: e.id === sel.id || sel.id === hardId, right: icon('chevron-right'),
+        sb: `NORMAL ${state.cleared[e.id] ? '클리어' : '미클리어'} · HARD ${state.cleared[hardId] ? '클리어' : state.cleared[e.id] ? '도전 가능' : '잠김'}` }));
+    }
+    return out.join('');
   };
   const rows = isEv ? evRows() : [...zone.stages].reverse().map((s) => {
     const st = stageStatus(state, s);
     const right = st === 'locked' ? icon('lock') : st === 'cleared' ? stars(state.cleared[s.id].stars) : '<span class="state">도전 가능</span>';
     return `<button class="row${s.id === sel.id ? ' sel' : ''}${st === 'locked' ? ' locked' : ''}" data-act="pick-stage" data-id="${s.id}" ${s.id === sel.id ? 'aria-current="true"' : ''}>
       <div class="th"><img class="px" src="${s.sprite}" alt=""></div>
-      <div class="txt"><div class="nm">${s.floor}F ${esc(s.name)}${s.exam ? ' · 승진 시험' : ''}</div><div class="sb">Lv.${s.lv} · 권장 ${stagePower(s)}${s.ally && st !== 'cleared' ? ` · 동료 ${esc(CHARS[s.ally].name)}` : ''}</div></div>
+      <div class="txt"><div class="nm">${s.floor}F ${esc(s.name)}${s.exam ? ' · 승진 시험' : ''}</div><div class="sb">Lv.${s.lv} · 권장 ${stagePower(s)}</div></div>
       ${right}</button>`;
   }).join('');
-  const lockedNote = isEv && stageStatus(state, sel) === 'locked' ? '<div class="sb" style="text-align:center;padding:8px">영업팀 1F를 클리어하면 이벤트가 열려요</div>' : '';
+  const lockedNote = isEv && stageStatus(state, sel) === 'locked' ? '<div class="sb" style="text-align:center;padding:8px">1층을 클리어하면 이벤트가 열려요</div>' : '';
   return `<section class="screen">
     <div class="stage-top">
       <img class="cover" src="${sel.art}" alt="${esc(sel.name)}" style="object-position:50% 18%">
@@ -109,25 +116,39 @@ export function stageScreen(ctx) {
       <div class="head"><h1 class="shadow-t">스테이지</h1><button class="iconbtn" data-act="monster" data-id="${sel.id}" aria-label="${esc(sel.name)} 정보">${icon('info')}</button></div>
       <div class="foot">
         <div class="l">
-          <span class="eyebrow">${sel.event ? '이벤트' : `영업팀 · ${sel.floor}F${sel.exam ? ' · 승진 시험' : ''}`}</span>
+          <span class="eyebrow">${sel.event ? '이벤트' : `${ZONE_NAME} · ${sel.floor}F${sel.exam ? ' · 승진 시험' : ''}`}</span>
           <span class="name">${esc(sel.name)}</span>
           <div class="meta-row"><span>Lv.${sel.lv}</span><span>권장 전투력 ${stagePower(sel)}</span><span>내 전투력 ${teamPower(state)}</span></div>
         </div>
         <div class="r">
           <img class="px" src="${sel.sprite}" alt="${esc(sel.name)} 도트 캐릭터">
-          <button class="btn" style="width:118px" data-act="${sel.event === 'year' ? 'year-pick' : 'to-form'}" data-id="${sel.id}" data-char="${sel.charId ?? ''}" ${stat === 'locked' ? 'disabled' : ''}>${icon(stat === 'locked' ? 'lock' : 'swords')}${stat === 'locked' ? '잠김' : sel.event === 'year' ? '난이도' : '도전'}</button>
+          <button class="btn" style="width:118px" data-act="${sel.event === 'year' ? 'year-pick' : sel.event === 'hh' ? 'hh-pick' : 'to-form'}" data-id="${sel.id}" data-char="${sel.charId ?? ''}" ${stat === 'locked' ? 'disabled' : ''}>${icon(stat === 'locked' ? 'lock' : 'swords')}${stat === 'locked' ? '잠김' : sel.event === 'year' ? '난이도' : sel.event === 'hh' ? '단계 선택' : '도전'}</button>
         </div>
       </div>
     </div>
     <div class="stage-bottom">
       <div class="tabs" role="tablist">
-        <button class="tab${isEv ? '' : ' on'}" role="tab" aria-selected="${!isEv}" data-act="zone-tab" data-zone="sales">영업팀</button>
+        <button class="tab${isEv ? '' : ' on'}" role="tab" aria-selected="${!isEv}" data-act="zone-tab" data-zone="main">${ZONE_NAME}</button>
         <button class="tab${isEv ? ' on' : ''}" role="tab" aria-selected="${isEv}" data-act="zone-tab" data-zone="event">이벤트</button>
-        <button class="tab" role="tab" data-act="zone-locked" data-zone="planning">${icon('lock')}기획팀</button>
       </div>
       <div class="stage-list scroll-y" id="stage-list">${lockedNote}${rows}</div>
     </div>
   </section>`;
+}
+
+// 헤드헌터: 10단계 목록. 앞 단계를 깨야 다음이 열리고, 10단계를 처음 깨면 영입된다.
+export function hhSheet(ctx, charId) {
+  const { state } = ctx;
+  const c = CHARS[charId], owned = Boolean(state.chars[charId]);
+  const rows = hhStagesOf(charId).map((h) => {
+    const locked = !isStageUnlocked(state, h), done = state.cleared[h.id]?.count ?? 0;
+    return `<button class="opt hh${h.final ? ' final' : ''}" data-act="to-form" data-id="${h.id}" ${locked ? 'disabled' : ''}>
+      <div class="th" style="width:40px;height:40px"><img class="px" src="${h.sprite}" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="tx"><b>${h.n}. ${esc(h.name)}${h.final ? ' · 영입전' : ''}</b><small>Lv.${h.lv} · 권장 ${stagePower(h)}${done ? ` · ${done}회 클리어` : ''}</small></div>
+      <div class="r">${locked ? icon('lock') : done ? icon('check') : '도전'}</div></button>`;
+  }).join('');
+  return `<div class="sheet" role="dialog" aria-label="헤드헌터 ${esc(c.name)}"><div class="sh-item"><img class="px" src="${c.sprite}" alt="" style="height:56px;object-fit:contain"><div><h2>헤드헌터 · ${esc(c.name)}</h2><div class="sb">${owned ? '영입 완료 · 아이템 파밍용으로 계속 도전할 수 있어요' : `${HH_COUNT}단계를 모두 깨면 영입돼요`}</div></div></div>
+    <div class="sub">1~${HH_COUNT - 1}단계는 강화·지원 아이템을 줘요.</div><div class="hhlist">${rows}</div><button class="btn2" data-act="close-overlay">닫기</button></div>`;
 }
 
 // 연말결산: 난이도 선택 (HARD는 NORMAL 클리어 후)
@@ -245,34 +266,39 @@ function charCards(state, selId) {
 
 export function characterScreen(ctx) {
   const { state, ui } = ctx;
-  const id = state.chars[ui.charId] ? ui.charId : HERO_ID;
-  const c = charView(state, id);
-  const cap = levelCap(c.tier), need = expForNext(c.lv);
-  const maxed = c.lv >= cap;
-  const dept = DEPTS[c.dept];
-  const pr = promoInfo(state, id);
-  const ready = !pr.max && pr.can;
   return `<section class="screen">
     <div class="page-head"><h1>캐릭터</h1><span>보유 ${Object.keys(state.chars).length} / ${Object.keys(CHARS).length}</span></div>
     <div class="page-body scroll-y">
-      <div class="cgrid" role="tablist" aria-label="동료 선택">${charCards(state, id)}</div>
-      <div class="pn cdetail">
-        <div class="info-name">
-          <div class="cd-art"><img src="${c.art}" alt="${c.name} 일러스트"></div>
-          <div style="flex:1;min-width:0"><span class="eyebrow">LV.${c.lv}/${cap}${c.hero ? ` · ${RANKS[state.rank].name}` : ''} · ${c.dept} · ${TIERS[c.tier].name}</span><div class="n">${c.name}</div></div>
-          <div class="pw"><div class="l">전투력</div><div class="v">${c.power}</div></div>
-        </div>
-        <div class="sg">${statRow('heart', 'HP', c.stats.hp)}${statRow('sword', '공격력', c.stats.atk)}${statRow('shield', '방어력', c.stats.def)}${statRow('footprints', '행동력', c.stats.agi)}</div>
-        <div class="exp-row"><span>경험치</span>${expBar((c.exp / need) * 100, maxed ? 100 : (c.exp / need) * 100, 0)}<b>${maxed ? 'MAX' : `${c.exp} / ${need}`}</b></div>
-        <div class="two-btns">
-          <button class="btn2 big2" data-act="open-train" data-id="${id}">${icon('trending-up')}강화</button>
-          <button class="btn2 big2${ready ? ' ready' : ''}" data-act="open-promote" data-id="${id}">${icon('arrow-up')}진급${ready ? '<i class="dot"></i>' : ''}</button>
-        </div>
-        <div class="leadline"><span class="dep on">${c.dept}</span><span>리더일 때 ${esc(dept.text)}</span></div>
-        <div class="tchips" aria-label="특성">${c.traits.map((t) => `<button class="tchip" data-act="trait-info" data-id="${t}">${esc(TRAITS[t].name)}</button>`).join('')}</div>
-      </div>
+      <div class="cgrid" role="list" aria-label="동료 목록">${charCards(state, ui.charId)}</div>
+      <div class="sb" style="text-align:center;padding:4px">카드를 누르면 캐릭터 카드가 열려요 · 새 동료는 이벤트의 헤드헌터에서 영입해요</div>
     </div>
   </section>`;
+}
+
+// 캐릭터 카드: 가운데 팝업. 우상단 '성장' 버튼으로 강화/진급 화면으로 간다.
+export function charCardSheet(ctx, id, menuOpen = false) {
+  const { state } = ctx;
+  const c = charView(state, id);
+  const cap = levelCap(c.tier), need = expForNext(c.lv), maxed = c.lv >= cap;
+  const dept = DEPTS[c.dept];
+  const pr = promoInfo(state, id);
+  const ready = !pr.max && pr.can;
+  return `<div class="modal ccardm tier${c.tier}" role="dialog" aria-label="${esc(c.name)} 캐릭터 카드">
+    <div class="cc-art"><img src="${c.art}" alt="${esc(c.name)} 일러스트"><div class="cc-fade"></div>
+      <button class="cc-x" data-act="close-overlay" aria-label="닫기">${icon('x')}</button>
+      <div class="cc-grow">
+        <button class="gro${menuOpen ? ' open' : ''}" data-act="card-growth" data-id="${id}" aria-expanded="${menuOpen}">${icon('trending-up')}성장${ready ? '<i class="dot"></i>' : ''}</button>
+        ${menuOpen ? `<div class="gro-menu"><button data-act="open-train" data-id="${id}">${icon('trending-up')}강화</button><button data-act="open-promote" data-id="${id}">${icon('arrow-up')}진급${ready ? '<i class="dot"></i>' : ''}</button></div>` : ''}
+      </div>
+      <div class="cc-name"><span class="eyebrow">${c.dept} · ${TIERS[c.tier].name}${c.hero ? ` · ${RANKS[state.rank].name}` : ''}</span><b>${esc(c.name)}</b><small>${esc(c.title)}</small></div>
+    </div>
+    <div class="cc-body">
+      <div class="cc-lv"><b>Lv.${c.lv}<small>/${cap}</small></b><div style="flex:1">${expBar((c.exp / need) * 100, maxed ? 100 : (c.exp / need) * 100, 0)}</div><span>${maxed ? 'MAX' : `${c.exp}/${need}`}</span></div>
+      <div class="sg">${statRow('heart', 'HP', c.stats.hp)}${statRow('sword', '공격력', c.stats.atk)}${statRow('shield', '방어력', c.stats.def)}${statRow('footprints', '행동력', c.stats.agi)}</div>
+      <div class="cc-pw"><span>전투력</span><b>${c.power}</b></div>
+      <div class="leadline"><span class="dep on">${c.dept}</span><span>리더일 때 ${esc(dept.text)}</span></div>
+      <div class="tchips" aria-label="특성">${c.traits.map((t) => `<button class="tchip" data-act="trait-info" data-id="${t}">${esc(TRAITS[t].name)}</button>`).join('')}</div>
+    </div></div>`;
 }
 
 // ---- 강화 / 진급 전용 화면 ----
@@ -385,7 +411,7 @@ export function monsterScreen(ctx) {
       <div class="sg">
         ${statRow('heart', 'HP', stage.hp)}${statRow('sword', '공격력', stage.atk)}
         ${statRow('shield', '방어력', stage.def)}${statRow('footprints', '행동력', stage.agi)}
-        ${statRow('skull', '유형', stage.exam ? '시험관' : '일반')}${statRow('gift', '동료 보상', stage.ally ? esc(CHARS[stage.ally].name) : '없음')}
+        ${statRow('skull', '유형', stage.exam ? '시험관' : '일반')}${statRow('gift', '영입', stage.final ? esc(CHARS[stage.charId].name) : '없음')}
       </div>
       ${skillCards(stage.skills)}
       <button class="btn" data-act="to-form" data-id="${stage.id}" ${locked ? 'disabled' : ''}>${icon(locked ? 'lock' : 'swords')}${locked ? '이전 스테이지를 먼저 깨세요' : '도전하기'}</button>

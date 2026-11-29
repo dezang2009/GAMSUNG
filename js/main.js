@@ -6,7 +6,7 @@ import { HERO_ID, CHARS } from './data/characters.js';
 import { stageById } from './data/stages.js';
 import {
   homeScreen, stageScreen, characterScreen, monsterScreen, bagScreen, companyScreen, formationScreen, resultScreen,
-  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet, trainScreen, promoteScreen, yearSheet,
+  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet, trainScreen, promoteScreen, yearSheet, hhSheet, charCardSheet,
 } from './ui/screens.js';
 import { BattleView } from './ui/battleView.js';
 import { openOverlay, closeOverlay, toast } from './ui/modal.js';
@@ -17,7 +17,7 @@ const params = new URLSearchParams(location.search);
 let seedCounter = params.has('seed') ? Number(params.get('seed')) : null;
 
 const state = loadState(storage);
-const ui = { screen: 'home', zone: 'sales', expAnim: null, train: {}, promoFx: null, selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
+const ui = { screen: 'home', zone: 'main', expAnim: null, cardMenu: false, train: {}, promoFx: null, selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
 let battle = null;
 
 const ctx = { state, ui, save: () => saveState(storage, state), go, startBattle, toast };
@@ -41,9 +41,12 @@ function render() {
   const s = ui.screen;
   const html = s === 'battle' ? battle.html() : SCREENS[s](ctx);
   const view = document.getElementById('view');
+  const prevEl = enterAnim ? view.firstElementChild : null;
+  const ghost = prevEl && !matchMedia('(prefers-reduced-motion: reduce)').matches ? prevEl.cloneNode(true) : null;
   view.innerHTML = html;
   if (enterAnim) {
     view.firstElementChild?.setAttribute('data-enter', enterAnim);
+    if (ghost) { ghost.classList.add('ghost'); ghost.removeAttribute('data-enter'); view.appendChild(ghost); ghost.addEventListener('animationend', () => ghost.remove(), { once: true }); setTimeout(() => ghost.remove(), 500); }
     enterAnim = null;
   }
   playBars(view);
@@ -65,7 +68,7 @@ function go(screen) {
   if (ui.screen === 'battle') { battle?.destroy(); battle = null; }
   closeOverlay();
   ui.screen = screen;
-  if (screen === 'stage') { if (!stageById(ui.selected)?.event) ui.selected = state.selected; ui.zone = stageById(ui.selected)?.event ? 'event' : 'sales'; }
+  if (screen === 'stage') { if (!stageById(ui.selected)?.event) ui.selected = state.selected; ui.zone = stageById(ui.selected)?.event ? 'event' : 'main'; }
   render();
 }
 
@@ -149,15 +152,14 @@ app.addEventListener('click', (e) => {
     }
     case 'monster': ui.monsterId = el.dataset.id; go('monster'); break;
     case 'back-stage': go('stage'); break;
-    case 'zone-locked':
-      toast(el.dataset.zone === 'planning' && state.unlocked.planning ? '기획팀은 다음 단계에서 열려요 (준비 중)' : '승진 시험을 통과하면 열려요');
-      break;
     case 'skill-info': {
       const skills = stageById(ui.monsterId).skills;
       openOverlay(skillSheet(skills[Number(el.dataset.i)]));
       break;
     }
-    case 'pick-char': ui.charId = el.dataset.id; ui.expAnim = null; render(); break;
+    case 'pick-char': ui.charId = el.dataset.id; ui.expAnim = null; ui.cardMenu = false; openOverlay(charCardSheet(ctx, ui.charId, false)); break;
+    case 'card-growth': ui.cardMenu = !ui.cardMenu; openOverlay(charCardSheet(ctx, el.dataset.id, ui.cardMenu)); break;
+    case 'hh-pick': openOverlay(hhSheet(ctx, el.dataset.char)); break;
     case 'bag-item': openOverlay(bagItemSheet(ctx, el.dataset.key)); break;
     case 'use-growth': {
       const r = useGrowthItem(state, el.dataset.item, el.dataset.id);
