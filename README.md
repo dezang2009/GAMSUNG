@@ -8,6 +8,14 @@ npm start          # http://localhost:8080 (빌드 없음, 의존성 없음)
 npm test           # 전투/진행 로직 테스트
 npm run sim        # 밸런스 시뮬레이션 (자동 전투 300회)
 ```
+## APK 만들기 (Capacitor)
+```
+export ANDROID_HOME=/path/to/android-sdk   # platforms;android-34, build-tools;34.0.0 필요, JDK 17+
+npm install
+npm run apk        # android/app/build/outputs/apk/debug/app-debug.apk
+```
+디버그 서명 APK라 직접 설치(사이드로드)용이다. 스토어 배포에는 릴리스 서명이 필요하다.
+
 ES 모듈을 쓰므로 `file://`로는 열리지 않는다. 반드시 `npm start`로 연다.
 
 ## 진행 단계

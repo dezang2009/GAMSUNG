@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">직장인 RPG</string>
+    <string name="title_activity_main">직장인 RPG</string>
+    <string name="package_name">com.gamsung.game</string>
+    <string name="custom_url_scheme">com.gamsung.game</string>
+</resources>
