@@ -51,7 +51,8 @@ export function isStageUnlocked(state, stage) {
   }
   const zone = ZONES.find((z) => z.stages.includes(stage));
   const idx = zone.stages.indexOf(stage);
-  return idx === 0 || Boolean(state.cleared[zone.stages[idx - 1].id]);
+  // 앞 칸을 깼거나, 이미 더 뒤의 스테이지를 깬 기록이 있으면(새 스테이지가 중간에 끼워진 옛 저장) 열려 있다.
+  return idx === 0 || Boolean(state.cleared[zone.stages[idx - 1].id]) || zone.stages.slice(idx).some((x) => state.cleared[x.id]);
 }
 export function stageStatus(state, stage) {
   if (state.cleared[stage.id]) return 'cleared';

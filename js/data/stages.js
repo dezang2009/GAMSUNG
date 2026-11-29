@@ -286,6 +286,57 @@ export const ZONES = [
   },
 ];
 
+// ---- 추가 빌런 5명: 난이도 순서에 맞는 자리에 끼워 넣는다 (id는 새로 부여, 층 번호는 순서대로 다시 매김) ----
+const mk = (id, name, title, st, pattern, skills) => ({
+  id: `v-${id}`, name, title, enemyId: id, ...st, art: `assets/art/${id}.jpg`, sprite: `assets/sprites/${id}.png`, pattern, skills,
+});
+const INSERT_AFTER = {
+  'sales-2': [
+    mk('kimnongddaeng', '김농땡 대리', '영업지원팀의 월급루팡', { lv: 4, hp: 260, atk: 30, def: 8, agi: 9, exp: 260, pay: 1500 }, ['basic', 0, 'basic', 1, 'basic', 2], [
+      A({ id: 'ghost', name: '유령 모드', tag: '일반', icon: 'shield', desc: '바쁜 척하며 시선을 차단해 2턴 동안 자신의 방어력이 60% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'def', pct: 60 }], turns: 2 }),
+      A({ id: 'tossmaster', name: '토스마스터', tag: '스킬', icon: 'file-text', desc: '자신의 업무를 넘겨 피해를 주고 3턴 동안 대상의 공격력을 25% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.6, mods: [{ stat: 'atk', pct: -25 }], turns: 3 }),
+      A({ id: 'clockcheck', name: '시계 확인', tag: '버프', icon: 'flame', desc: '퇴근 시간이 다가올수록 3턴 동안 자신의 행동력이 80% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'agi', pct: 80 }], turns: 3 }),
+    ]),
+    mk('yoonjiho', '윤지호 선임', '개발팀의 업무 회피 장인', { lv: 5, hp: 310, atk: 40, def: 14, agi: 10, exp: 320, pay: 2000 }, ['basic', 1, 'basic', 0, 'basic', 2], [
+      A({ id: 'scopewall', name: '업무 범위 칼차단', tag: '일반', icon: 'shield', desc: '"그건 제 업무 범위가 아닌데요?" 3턴 동안 자신의 방어력이 50% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'def', pct: 50 }], turns: 3 }),
+      A({ id: 'readignore', name: '읽씹 방패', tag: '스킬', icon: 'megaphone', desc: '급박한 요청을 읽고 무시해 피해를 주고 3턴 동안 대상의 행동력을 30% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.8, mods: [{ stat: 'agi', pct: -30 }], turns: 3 }),
+      A({ id: 'myway', name: '마이웨이', tag: '버프', icon: 'sparkles', desc: '주변 눈치를 보지 않고 3턴 동안 자신의 방어력과 행동력이 30% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'def', pct: 30 }, { stat: 'agi', pct: 30 }], turns: 3 }),
+    ]),
+  ],
+  'sales-6': [
+    mk('seodohyun', '서도현 과장', '기획팀의 성과 강탈자', { lv: 8, hp: 760, atk: 135, def: 17, agi: 14, exp: 680, pay: 6600 }, ['basic', 0, 'basic', 1, 2, 'basic'], [
+      A({ id: 'stealcredit', name: '공로 가로채기', tag: '일반', icon: 'file-text', desc: '팀원의 성과를 자신의 것으로 둔갑시켜 피해를 주고 3턴 동안 대상의 공격력을 30% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.9, mods: [{ stat: 'atk', pct: -30 }], turns: 3 }),
+      A({ id: 'upperappeal', name: '윗선 어필', tag: '스킬', icon: 'sparkles', desc: '상사에게 성과를 포장해 3턴 동안 자신의 방어력이 35% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'def', pct: 35 }], turns: 3 }),
+      A({ id: 'dodgeblame', name: '책임 회피', tag: '버프', icon: 'gavel', desc: '책임을 재빠르게 넘겨 피해를 주고 3턴 동안 대상의 방어력을 25% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.8, mods: [{ stat: 'def', pct: -25 }], turns: 3 }),
+    ]),
+  ],
+  'sales-8': [
+    mk('choimansikcha', '최만식 차장', '영업1팀의 잔소리 폭격기', { lv: 10, hp: 1010, atk: 172, def: 21, agi: 15, exp: 800, pay: 9300 }, ['basic', 1, 'basic', 0, 2, 'basic'], [
+      A({ id: 'latte', name: '라떼 시전', tag: '일반', icon: 'megaphone', desc: '"나 때는 말이야"로 정신적 피해를 주고 3턴 동안 대상의 공격력을 10% 낮춥니다.', kind: 'debuffPlayer', dmg: 1.0, mods: [{ stat: 'atk', pct: -10 }], turns: 3 }),
+      A({ id: 'forcedparty', name: '강제 회식', tag: '스킬', icon: 'flame', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 행동력을 20% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.6, mods: [{ stat: 'agi', pct: -20 }], turns: 3 }),
+      A({ id: 'mentalhit', name: '멘탈 공격', tag: '버프', icon: 'skull', desc: '3턴 동안 자신의 행동력이 30% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'agi', pct: 30 }], turns: 3 }),
+    ]),
+  ],
+  'sales-9': [
+    mk('hansangwoo', '한상우 수석', '전략기획팀의 회의 빌런', { lv: 12, hp: 1150, atk: 188, def: 23, agi: 16, exp: 880, pay: 10800 }, ['basic', 0, 'basic', 1, 2, 'basic'], [
+      A({ id: 'endlessmeeting', name: '끝없는 토의', tag: '일반', icon: 'megaphone', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 공격력을 15% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.5, mods: [{ stat: 'atk', pct: -15 }], turns: 3 }),
+      A({ id: 'extraagenda', name: '추가 안건 투척', tag: '스킬', icon: 'file-text', desc: '회의 직전 새 안건을 던져 피해를 주고 4턴 동안 대상의 행동력을 35% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.9, mods: [{ stat: 'agi', pct: -35 }], turns: 4 }),
+      A({ id: 'lateleave', name: '퇴근 시간 연장', tag: '버프', icon: 'gavel', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 행동력을 30% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.5, mods: [{ stat: 'agi', pct: -30 }], turns: 3 }),
+    ]),
+  ],
+};
+{
+  const list = ZONES[0].stages;
+  for (const [afterId, ins] of Object.entries(INSERT_AFTER)) list.splice(list.findIndex((x) => x.id === afterId) + 1, 0, ...ins);
+  // 층 번호는 순서대로 다시 매기고, 초반 성장 곡선에 맞춰 경험치를 다듬는다.
+  const EARLY_EXP = [50, 120, 170, 210, 260, 320, 420]; // 1~7층: 클리어 한 번에 대략 1레벨씩 오르도록
+  list.forEach((st, i) => {
+    st.floor = i + 1;
+    if (i < EARLY_EXP.length) st.exp = EARLY_EXP[i];
+    else st.exp = Math.max(st.exp, list[i - 1].exp + 30);
+  });
+}
+
 export const ZONE_NAME = ZONES[0].name;
 export const ALL_STAGES = ZONES.flatMap((z) => z.stages);
 
@@ -351,9 +402,9 @@ export const EVENT_STAGES = [
   ...Object.values(CHARS).flatMap((c) => [yearStage(c, 'normal'), yearStage(c, 'hard')]),
   ...HH_STAGES,
 ];
-// 밸런스: 메인 스테이지 3층부터는 동료가 모인 뒤의 파티 기준으로 체력·공격을 한 번 더 올린다.
+// 밸런스: 메인 스테이지 6층부터는 동료가 모인 뒤의 파티 기준으로 체력·공격을 한 번 더 올린다.
 // (헤드헌터·연말결산 능력치는 위에서 이미 원본 값으로 계산해 두었으므로 영향받지 않는다)
-for (const st of ALL_STAGES) if (st.floor >= 3) { st.hp = Math.round(st.hp * 1.3); st.atk = Math.round(st.atk * 1.25); }
+for (const st of ALL_STAGES) if (st.floor >= 6) { st.hp = Math.round(st.hp * 1.3); st.atk = Math.round(st.atk * 1.25); }
 
 export const EVENT_UNLOCK_STAGE = 'sales-1'; // 이 스테이지를 깨면 이벤트가 열린다
 export const stageById = (id) => ALL_STAGES.find((s) => s.id === id) ?? EVENT_STAGES.find((s) => s.id === id);
