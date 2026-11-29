@@ -11,15 +11,16 @@ npm run sim        # 밸런스 시뮬레이션 (자동 전투 300회)
 ES 모듈을 쓰므로 `file://`로는 열리지 않는다. 반드시 `npm start`로 연다.
 
 ## 진행 단계
-1. 전투 + 승진 던전 핵심 루프 — **완료(확인 대기)**
-2. 장비·성장·저장
+1. 전투 + 승진 던전 핵심 루프 — 완료
+1.5. 6인 파티 개편(편성, 게이지 공격, 부서 리더, 특성 30개, 결과 화면) — **완료(확인 대기)**
+2. 장비·성장
 3. 회사 생활 시스템 (주식은 제외로 결정)
 4. 환생·도감·업적
 5. APK 변환
 
 ## 구조
-- `js/game/` 순수 로직 (battle, progress, rng) — DOM 없음
-- `js/data/stages.js` 주인공·스킬·스테이지 밸런스 값
+- `js/game/` 순수 로직 (battle, party, progress, rng) — DOM 없음
+- `js/data/characters.js` 캐릭터 8명, 부서 리더 버프, 특성 30개 / `items.js` 아이템 / `stages.js` 스테이지 밸런스
 - `js/ui/` 화면, 전투 연출
 - `data/characters.source.json` 이미지 시트에서 옮긴 원본 수치 (밸런스에 직접 쓰지 않음)
 - `assets/` 폰트, 일러스트, 도트 (출처는 THIRD_PARTY.md)
