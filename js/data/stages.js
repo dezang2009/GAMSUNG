@@ -2,7 +2,7 @@
 // 적 능력치는 이미지 시트의 숫자를 그대로 쓰지 않고 초반 밸런스에 맞게 조정한 값이다.
 // (시트 원본은 data/characters.source.json)
 
-import { CHARS } from './characters.js';
+import { CHARS, charStats } from './characters.js';
 export { MAX_LEVEL, RANKS } from './characters.js';
 export { ITEMS, START_ITEMS } from './items.js';
 
@@ -90,13 +90,27 @@ function scaled(src, o) {
     exp: Math.round(src.exp * (o.exp ?? 1)), pay: Math.round(src.pay * (o.pay ?? 1)),
   };
 }
+// 연말결산: 적은 진급시키려는 캐릭터 본인. NORMAL = 일반형 만렙(Lv.50), HARD = 승진형 만렙(Lv.70).
+// 기존 몬스터의 스킬 패턴을 재활용하고, 능력치는 캐릭터 성장식에서 가져와 체력만 배율로 올린다.
+export const YEAR_ENEMY = { normal: { tier: 0, lv: 50 }, hard: { tier: 1, lv: 70 } };
+const YEAR_HP_MULT = { normal: 3, hard: 4 };
+function yearStage(c, mode) {
+  const { tier, lv } = YEAR_ENEMY[mode];
+  const st = charStats(c.id, lv, 'staff', tier);
+  const hard = mode === 'hard';
+  const src = base(hard ? 'sales-4' : 'sales-2');
+  return {
+    ...src, id: `ev-year-${c.id}-${mode}`, event: 'year', mode, charId: c.id, enemyId: c.id,
+    name: `${c.name}의 연말결산`, title: hard ? `HARD · 승진형 Lv.${lv}` : `NORMAL · 일반형 Lv.${lv}`,
+    ally: undefined, exam: undefined, boss: undefined, floor: undefined,
+    lv, hp: Math.round(st.hp * YEAR_HP_MULT[mode]), atk: st.atk, def: st.def, agi: st.agi,
+    exp: hard ? 800 : 500, pay: hard ? 6000 : 3000, art: c.art, sprite: c.sprite,
+  };
+}
 export const EVENT_STAGES = [
   scaled(base('sales-3'), { id: 'ev-growth', event: 'growth', name: '강화축제', title: '봉투가 쏟아지는 사내 축제', k: { hp: 1.5, atk: 1.3, def: 1.25 }, lv: 2, agi: 2, exp: 1.3, pay: 1.4 }),
   scaled(base('sales-4'), { id: 'ev-support', event: 'support', name: '지원축제', title: '복지 물품이 쏟아지는 사내 축제', k: { hp: 1.5, atk: 1.3, def: 1.25 }, lv: 2, agi: 2, exp: 1.3, pay: 1.4 }),
-  ...Object.values(CHARS).flatMap((c) => [
-    scaled(base('sales-2'), { id: `ev-year-${c.id}-normal`, event: 'year', mode: 'normal', charId: c.id, name: `${c.name}의 연말결산`, title: 'NORMAL', k: { hp: 1.3, atk: 1.15, def: 1.1 }, lv: 1, exp: 1.2, pay: 1.2 }),
-    scaled(base('sales-4'), { id: `ev-year-${c.id}-hard`, event: 'year', mode: 'hard', charId: c.id, name: `${c.name}의 연말결산`, title: 'HARD', k: { hp: 1.7, atk: 1.4, def: 1.3 }, lv: 3, agi: 3, exp: 1.6, pay: 1.8 }),
-  ]),
+  ...Object.values(CHARS).flatMap((c) => [yearStage(c, 'normal'), yearStage(c, 'hard')]),
 ];
 export const EVENT_UNLOCK_STAGE = 'sales-1'; // 이 스테이지를 깨면 이벤트가 열린다
 export const stageById = (id) => ALL_STAGES.find((s) => s.id === id) ?? EVENT_STAGES.find((s) => s.id === id);

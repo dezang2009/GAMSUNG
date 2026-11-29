@@ -1,7 +1,10 @@
 // 캐릭터(주인공과 동료), 부서, 특성 데이터.
 // 능력치는 data/characters.source.json 시트의 비율을 참고해 초반 밸런스용으로 줄인 값이다.
 
-export const MAX_LEVEL = 10;
+// 레벨 상한: 일반형 50 / 승진형 70 / 완성형 100. 진급하려면 현재 단계의 상한에 도달해야 한다.
+export const LEVEL_CAP = [50, 70, 100];
+export const levelCap = (tier = 0) => LEVEL_CAP[tier] ?? LEVEL_CAP[0];
+export const MAX_LEVEL = LEVEL_CAP[LEVEL_CAP.length - 1];
 
 // 부서별 리더 버프: 리더와 같은 부서인 파티원 전원에게 적용된다.
 export const DEPTS = {

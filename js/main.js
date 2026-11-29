@@ -1,12 +1,12 @@
 import { spriteSvg } from './ui/icons.js';
-import { loadState, saveState, defaultState, currentStage, isStageUnlocked, normalizeTeam, autoFormation, useGrowthItem, promoteChar } from './game/progress.js';
+import { loadState, saveState, defaultState, currentStage, isStageUnlocked, normalizeTeam, autoFormation, useGrowthItem, promoteChar, trainChar, maxCounts } from './game/progress.js';
 import { GROWTH } from './data/items.js';
 import { playBars } from './ui/anim.js';
 import { HERO_ID, CHARS } from './data/characters.js';
 import { stageById } from './data/stages.js';
 import {
   homeScreen, stageScreen, characterScreen, monsterScreen, bagScreen, companyScreen, formationScreen, resultScreen,
-  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet,
+  navHtml, skillSheet, settingsSheet, slotPickerSheet, itemPickSheet, traitSheet, bagItemSheet, trainScreen, promoteScreen, yearSheet,
 } from './ui/screens.js';
 import { BattleView } from './ui/battleView.js';
 import { openOverlay, closeOverlay, toast } from './ui/modal.js';
@@ -17,14 +17,14 @@ const params = new URLSearchParams(location.search);
 let seedCounter = params.has('seed') ? Number(params.get('seed')) : null;
 
 const state = loadState(storage);
-const ui = { screen: 'home', zone: 'sales', expAnim: null, selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
+const ui = { screen: 'home', zone: 'sales', expAnim: null, train: {}, promoFx: null, selected: state.selected, monsterId: null, charId: HERO_ID, formStage: null, form: null, result: null };
 let battle = null;
 
 const ctx = { state, ui, save: () => saveState(storage, state), go, startBattle, toast };
 
 const SCREENS = {
   home: homeScreen, stage: stageScreen, character: characterScreen, monster: monsterScreen,
-  bag: bagScreen, company: companyScreen, formation: formationScreen, result: resultScreen,
+  bag: bagScreen, company: companyScreen, train: trainScreen, promote: promoteScreen, formation: formationScreen, result: resultScreen,
 };
 const NAV_SCREENS = new Set(['home', 'stage', 'character', 'bag', 'company']);
 
@@ -34,7 +34,7 @@ function applyTheme() {
 }
 
 // 화면 전환 방향: 하위 화면으로 들어가면 오른쪽에서, 돌아오면 왼쪽에서, 탭 이동은 페이드+살짝 이동
-const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, company: 0, monster: 1, formation: 1, battle: 2, result: 3 };
+const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, company: 0, monster: 1, formation: 1, train: 1, promote: 1, battle: 2, result: 3 };
 let enterAnim = null;
 function render() {
   const s = ui.screen;
@@ -168,9 +168,33 @@ app.addEventListener('click', (e) => {
       toast(`${CHARS[r.id].name} 경험치 +${GROWTH[el.dataset.item].exp}${r.lvAfter > r.lvBefore ? ` · Lv.${r.lvAfter} 레벨 업!` : ''}`);
       break;
     }
-    case 'promote':
-      if (promoteChar(state, el.dataset.id)) { ctx.save(); ui.expAnim = null; render(); toast(`${CHARS[el.dataset.id].name} 진급 완료!`); }
+    case 'open-train': ui.charId = el.dataset.id; ui.train = {}; ui.expAnim = null; go('train'); break;
+    case 'open-promote': ui.charId = el.dataset.id; ui.promoFx = null; go('promote'); break;
+    case 'back-char': ui.expAnim = null; go('character'); break;
+    case 'tr-step': {
+      const k = el.dataset.item, d = Number(el.dataset.d);
+      ui.train[k] = Math.max(0, Math.min(state.items[k] ?? 0, (ui.train[k] ?? 0) + d));
+      render();
       break;
+    }
+    case 'tr-max': ui.train = maxCounts(state, ui.charId); render(); break;
+    case 'tr-reset': ui.train = {}; render(); break;
+    case 'tr-go': {
+      const r = trainChar(state, ui.charId, ui.train);
+      if (!r) { toast('지금은 강화할 수 없어요'); break; }
+      ctx.save(); ui.train = {};
+      ui.expAnim = r;
+      render();
+      toast(r.lvAfter > r.lvBefore ? `Lv.${r.lvBefore} → Lv.${r.lvAfter} 레벨 업!` : `경험치 +${r.gain}`);
+      break;
+    }
+    case 'promote':
+      if (promoteChar(state, el.dataset.id)) { ctx.save(); ui.promoFx = el.dataset.id; render(); toast(`${CHARS[el.dataset.id].name} 진급 완료!`); }
+      break;
+    case 'goto-year':
+      ui.zone = 'event'; ui.selected = `ev-year-${el.dataset.id}-normal`; go('stage');
+      break;
+    case 'year-pick': openOverlay(yearSheet(ctx, el.dataset.char)); break;
     case 'trait-info': openOverlay(traitSheet(el.dataset.id)); break;
 
     // ---- 편성 ----

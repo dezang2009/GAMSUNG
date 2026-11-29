@@ -1,5 +1,5 @@
 // 진행 상태: 캐릭터별 레벨/경험치, 보유 동료, 편성, 직급, 클리어 기록, 저장/불러오기.
-import { CHARS, HERO_ID, MAX_LEVEL, RANKS, TIERS, charStats, power as powerOf } from '../data/characters.js';
+import { CHARS, HERO_ID, levelCap, RANKS, TIERS, charStats, power as powerOf } from '../data/characters.js';
 import { START_ITEMS, SUPPORT_IDS, GROWTH, GROWTH_IDS, PROMO_COST, promoKey, DROP_AMOUNT, NORMAL_DROP, FESTIVAL_DROP } from '../data/items.js';
 import { ZONES, ALL_STAGES, EVENT_UNLOCK_STAGE, stageById } from '../data/stages.js';
 import { autoTeam, SLOTS } from './party.js';
@@ -8,7 +8,8 @@ import { itemsUsed, victoryBonuses } from './battle.js';
 export const SAVE_KEY = 'gamsung.save.v2';
 const OLD_KEY_V1 = 'gamsung.save.v1';
 
-export const expForNext = (level) => 40 + 25 * (level - 1);
+// 9레벨까지는 가파르게, 그 뒤로는 레벨당 +5씩 완만하게 (50/70/100 상한까지 가는 긴 육성용)
+export const expForNext = (level) => (level <= 9 ? 40 + 25 * (level - 1) : 240 + 5 * (level - 9));
 
 export function defaultState() {
   return {
@@ -41,7 +42,12 @@ export function teamPower(state, team = state.team) {
 export const stagePower = (stage) => powerOf(stage);
 
 export function isStageUnlocked(state, stage) {
-  if (stage.event) return Boolean(state.cleared[EVENT_UNLOCK_STAGE]) && (!stage.charId || Boolean(state.chars[stage.charId]));
+  if (stage.event) {
+    if (!state.cleared[EVENT_UNLOCK_STAGE]) return false;
+    if (!stage.charId) return true;
+    if (!state.chars[stage.charId]) return false;
+    return stage.mode !== 'hard' || Boolean(state.cleared[`ev-year-${stage.charId}-normal`]); // HARD는 NORMAL 클리어 후
+  }
   const zone = ZONES.find((z) => z.stages.includes(stage));
   const idx = zone.stages.indexOf(stage);
   return idx === 0 || Boolean(state.cleared[zone.stages[idx - 1].id]);
@@ -84,12 +90,25 @@ export function grantAlly(state, id) {
   return true;
 }
 
+// 경험치 계산(순수 함수): 상한에 닿으면 남는 경험치는 버린다.
+export function applyExp(lv, exp, tier, amount) {
+  const cap = levelCap(tier);
+  let l = lv, e = exp + amount;
+  while (l < cap && e >= expForNext(l)) { e -= expForNext(l); l += 1; }
+  if (l >= cap) e = 0;
+  return { lv: l, exp: e };
+}
+// 상한까지 남은 경험치
+export function expToCap(lv, exp, tier) {
+  let need = -exp;
+  for (let l = lv; l < levelCap(tier); l++) need += expForNext(l);
+  return Math.max(0, need);
+}
 export function addExpTo(state, id, amount) {
   const c = state.chars[id];
   const before = { lv: c.lv, exp: c.exp };
-  c.exp += amount;
-  while (c.lv < MAX_LEVEL && c.exp >= expForNext(c.lv)) { c.exp -= expForNext(c.lv); c.lv += 1; }
-  if (c.lv >= MAX_LEVEL) c.exp = Math.min(c.exp, expForNext(MAX_LEVEL) - 1);
+  const r = applyExp(c.lv, c.exp, c.tier ?? 0, amount);
+  c.lv = r.lv; c.exp = r.exp;
   return { id, lvBefore: before.lv, expBefore: before.exp, lvAfter: c.lv, expAfter: c.exp, gain: amount };
 }
 
@@ -117,18 +136,44 @@ function rollDrops(state, stage, sum, rng) {
 export function useGrowthItem(state, itemId, charId) {
   const g = GROWTH[itemId];
   if (!g || !state.chars[charId] || (state.items[itemId] ?? 0) <= 0) return null;
-  if (state.chars[charId].lv >= MAX_LEVEL) return null;
+  if (state.chars[charId].lv >= levelCap(state.chars[charId].tier ?? 0)) return null;
   state.items[itemId] -= 1;
   return addExpTo(state, charId, g.exp);
 }
 
+// 강화 화면: 여러 봉투를 한 번에 쓴다. counts = { env_white: n, ... }
+export const growthExp = (counts) => Object.entries(counts).reduce((t, [k, n]) => t + (GROWTH[k]?.exp ?? 0) * n, 0);
+export function trainChar(state, charId, counts) {
+  const c = state.chars[charId];
+  if (!c || c.lv >= levelCap(c.tier ?? 0)) return null;
+  const use = Object.entries(counts).filter(([k, n]) => GROWTH[k] && n > 0);
+  if (!use.length || use.some(([k, n]) => (state.items[k] ?? 0) < n)) return null;
+  for (const [k, n] of use) state.items[k] -= n;
+  return addExpTo(state, charId, growthExp(counts));
+}
+// "최대치로 설정": 상한까지 필요한 만큼을 큰 봉투부터 채운다(보유 수량 이내, 마지막 한 장은 넘쳐도 허용).
+export function maxCounts(state, charId) {
+  const c = state.chars[charId];
+  let need = expToCap(c.lv, c.exp, c.tier ?? 0);
+  const out = {};
+  for (const g of Object.values(GROWTH).sort((a, b) => b.exp - a.exp)) {
+    const have = state.items[g.id] ?? 0;
+    const n = Math.min(have, Math.ceil(need / g.exp));
+    if (n > 0) { out[g.id] = n; need -= n * g.exp; }
+    if (need <= 0) break;
+  }
+  return out;
+}
+
 // 진급: 일반형→승진형은 기념주화, 승진형→완성형은 트로피 PROMO_COST개
 export function promoInfo(state, charId) {
-  const tier = state.chars[charId]?.tier ?? 0;
+  const c = state.chars[charId];
+  const tier = c?.tier ?? 0;
   if (tier >= TIERS.length - 1) return { tier, max: true };
   const kind = tier === 0 ? 'coin' : 'trophy';
   const have = state.items[promoKey(kind, charId)] ?? 0;
-  return { tier, kind, have, need: PROMO_COST, can: have >= PROMO_COST, next: TIERS[tier + 1] };
+  const cap = levelCap(tier), lvOk = c.lv >= cap;
+  return { tier, kind, have, need: PROMO_COST, lv: c.lv, cap, lvOk, can: lvOk && have >= PROMO_COST, next: TIERS[tier + 1] };
 }
 export function promoteChar(state, charId) {
   const p = promoInfo(state, charId);
@@ -197,7 +242,7 @@ export function migrateV1(old) {
   s.cleared = old.cleared ?? {};
   s.unlocked = { planning: false, ...(old.unlocked ?? {}) };
   s.selected = stageById(old.selected) ? old.selected : 'sales-1';
-  s.chars[HERO_ID] = { lv: Math.max(1, Math.min(MAX_LEVEL, old.level ?? 1)), exp: old.exp ?? 0 };
+  s.chars[HERO_ID] = { lv: Math.max(1, Math.min(levelCap(0), old.level ?? 1)), exp: old.exp ?? 0 };
   // 이미 깬 층의 동료 보상은 받은 것으로 처리 (보상은 최초 클리어 1회뿐이라 놓치면 영영 못 받는다)
   for (const st of ALL_STAGES) if (s.cleared[st.id] && st.ally) grantAlly(s, st.ally);
   const t = autoFormation(s);

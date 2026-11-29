@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY, isStageUnlocked, charView, promoteChar, useGrowthItem } from '../js/game/progress.js';
+import { defaultState, expForNext, stageStatus, currentStage, applyBattleResult, loadState, saveState, migrateV1, normalizeTeam, grantAlly, teamPower, SAVE_KEY, isStageUnlocked, charView, promoteChar, useGrowthItem, addExpTo, trainChar, maxCounts, growthExp, expToCap } from '../js/game/progress.js';
 import { createBattle, act } from '../js/game/battle.js';
 import { stageById, ZONES } from '../js/data/stages.js';
 
@@ -139,16 +139,48 @@ test('연말결산: NORMAL은 기념주화, HARD는 트로피를 1개씩 주고 
   assert.equal(s.items['trophy:kimjihun'], 2);
 });
 
-test('진급: 주화 10개 → 승진형, 트로피 10개 → 완성형, 능력치 상승', () => {
+test('진급: 만렙(50/70) + 주화·트로피 10개 필요, 능력치 상승', () => {
   const s = defaultState();
   const hp0 = charView(s, 'kimjihun').stats.hp;
-  assert.equal(promoteChar(s, 'kimjihun'), false);
   s.items['coin:kimjihun'] = 10; s.items['trophy:kimjihun'] = 10;
+  assert.equal(promoteChar(s, 'kimjihun'), false); // 레벨 1: 만렙 아님
+  s.chars.kimjihun.lv = 50;
   assert.ok(promoteChar(s, 'kimjihun'));
   assert.equal(s.chars.kimjihun.tier, 1); assert.equal(s.items['coin:kimjihun'], 0);
   assert.ok(charView(s, 'kimjihun').stats.hp > hp0);
+  assert.equal(promoteChar(s, 'kimjihun'), false); // 승진형은 Lv.70이 되어야 함
+  s.chars.kimjihun.lv = 70;
   assert.ok(promoteChar(s, 'kimjihun'));
+  assert.equal(s.chars.kimjihun.tier, 2);
   assert.equal(promoteChar(s, 'kimjihun'), false); // 최고 단계
+});
+
+test('레벨 상한: 일반형 50, 승진형 70, 완성형 100', () => {
+  const s = defaultState();
+  assert.equal(addExpTo(s, 'kimjihun', 1e7).lvAfter, 50);
+  s.chars.kimjihun.tier = 1; assert.equal(addExpTo(s, 'kimjihun', 1e7).lvAfter, 70);
+  s.chars.kimjihun.tier = 2; assert.equal(addExpTo(s, 'kimjihun', 1e7).lvAfter, 100);
+});
+
+test('강화 화면: 여러 봉투 한 번에, 최대치 설정은 상한까지만', () => {
+  const s = defaultState(); s.items.env_white = 5; s.items.env_red = 2;
+  assert.equal(trainChar(s, 'kimjihun', { env_white: 9 }), null); // 보유 초과
+  const r = trainChar(s, 'kimjihun', { env_white: 3, env_red: 1 });
+  assert.equal(r.gain, 160); assert.equal(s.items.env_white, 2); assert.equal(s.items.env_red, 1);
+  s.items.env_red = 1000;
+  const m = maxCounts(s, 'kimjihun');
+  assert.ok(growthExp(m) >= expToCap(s.chars.kimjihun.lv, s.chars.kimjihun.exp, 0));
+  assert.ok(growthExp(m) - 100 < expToCap(s.chars.kimjihun.lv, s.chars.kimjihun.exp, 0)); // 한 장 이상 넘치지 않음
+});
+
+test('연말결산: HARD는 NORMAL 클리어 전까지 잠김, 적은 본인(일반형 Lv.50 / 승진형 Lv.70)', () => {
+  const s = defaultState(); s.cleared['sales-1'] = { stars: 1, count: 1 };
+  const n = stageById('ev-year-kimjihun-normal'), h = stageById('ev-year-kimjihun-hard');
+  assert.equal(isStageUnlocked(s, h), false);
+  s.cleared[n.id] = { stars: 1, count: 1 };
+  assert.equal(isStageUnlocked(s, h), true);
+  assert.deepEqual([n.lv, h.lv, n.enemyId], [50, 70, 'kimjihun']);
+  assert.ok(h.atk > n.atk && h.hp > n.hp);
 });
 
 test('강화봉투: 경험치 20/50/100', () => {
