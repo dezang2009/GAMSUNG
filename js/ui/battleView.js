@@ -32,11 +32,8 @@ export class BattleView {
         <img class="cover" src="${stage.art}" alt="${esc(stage.name)}" style="object-position:50% 12%">
         <div class="fade"></div>
         <div class="chips"><span class="chip">영업팀 ${stage.floor}F · ${stage.exam ? '승진 시험' : '스테이지'}</span><span class="chip" id="b-round">턴 1</span></div>
-        <div class="title">
-          <div class="n">${esc(stage.name)}</div>
-          <div class="s">Lv.${stage.lv}</div>
-        </div>
         <div class="hpwrap">
+          <div class="namerow"><span class="en">${esc(stage.name)}</span><span class="el">Lv.${stage.lv}</span></div>
           <div class="intentrow"><span class="intent" id="b-intent"></span><span class="idesc" id="b-intent-desc"></span></div>
           <div class="top"><span style="color:var(--mu)">HP</span><div class="tags" id="b-etags"></div><b id="b-ehp-t"></b></div>
           <div class="bar"><i id="b-ehp" style="background:var(--hp)"></i></div>
