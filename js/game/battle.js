@@ -4,7 +4,7 @@ import { createRng } from './rng.js';
 import { ITEMS } from '../data/stages.js';
 
 // 밸런스 값. 피해 = 공격 * 배율 * K/(K+방어)
-export const TUNING = { DEF_K: 30, GUARD_RATE: 0.5, CRIT_BASE: 0.05, CRIT_PER_AGI: 0.004, CRIT_MULT: 1.5 };
+export const TUNING = { DEF_K: 30, GUARD_RATE: 0.5, CRIT_BASE: 0.05, CRIT_PER_AGI: 0.004, CRIT_MULT: 1.5, ENRAGE_START: 12, ENRAGE_STEP: 0.08 };
 
 const BASIC = { id: 'basic', name: '공격', tag: '일반', icon: 'sword', desc: '기본 공격입니다.', kind: 'attack', dmg: 1 };
 
@@ -55,8 +55,13 @@ function pickIntent(b) {
   return enemyAction(b.stage, p[b.patternIdx % p.length]);
 }
 
+// 12라운드가 넘어가면 적이 조급해져 라운드마다 공격력이 8%씩 오른다(전투가 늘어지는 것을 막는다).
+export function enrage(b) {
+  return Math.max(0, b.round - TUNING.ENRAGE_START) * TUNING.ENRAGE_STEP;
+}
+
 function damage(b, attacker, defender, mult, canCrit = true) {
-  const atk = effStat(attacker, 'atk');
+  const atk = effStat(attacker, 'atk') * (attacker === b.enemy ? 1 + enrage(b) : 1);
   const def = effStat(defender, 'def');
   let dmg = atk * mult * (TUNING.DEF_K / (TUNING.DEF_K + def)) * b.rng.range(0.9, 1.1);
   const crit = canCrit && b.rng.chance(TUNING.CRIT_BASE + attacker.agi * TUNING.CRIT_PER_AGI);

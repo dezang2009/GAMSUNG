@@ -99,7 +99,7 @@ export const ZONES = [
       },
       {
         id: 'sales-5', floor: 5, name: '박영희 팀장', title: '냉혈한 성과주의자', enemyId: 'parkyounghee',
-        lv: 7, hp: 110, mp: 80, atk: 54, def: 12, agi: 13, exp: 300, pay: 5000,
+        lv: 7, hp: 100, mp: 80, atk: 50, def: 12, agi: 13, exp: 300, pay: 5000,
         boss: true, exam: true,
         art: 'assets/art/parkyounghee.jpg', sprite: 'assets/sprites/parkyounghee.png',
         pattern: ['basic', 0, 'basic', 1, 2, 'basic'],

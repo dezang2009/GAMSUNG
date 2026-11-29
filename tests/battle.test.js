@@ -126,3 +126,11 @@ test('skillState와 자동 전투 선택이 유효한 행동을 낸다', () => {
   assert.equal(skillState(b, b.hero.skills[0]).usable, false);
   assert.ok(ITEMS.coffee);
 });
+
+test('12라운드를 넘기면 적 공격력이 라운드마다 오른다', async () => {
+  const { enrage } = await import('../js/game/battle.js');
+  const b = mk('sales-1', 1, 5);
+  assert.equal(enrage(b), 0);
+  b.round = 12; assert.equal(enrage(b), 0);
+  b.round = 15; assert.ok(Math.abs(enrage(b) - 0.24) < 1e-9);
+});
