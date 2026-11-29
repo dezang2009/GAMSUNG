@@ -15,7 +15,7 @@ description: 2D RPG 스프라이트·이펙트·아이콘 이미지 에셋 생�
 - 아이콘은 가능하면 SVG(Lucide) 우선, 래스터는 48/96px 2종.
 
 ## 2. 생성
-- 생성 API/스크립트는 저장소에 없음(연동 시 키는 `request_credential`로, 코드에 하드코딩 금지). 생성물은 흰/단색 배경이 올 수 있으니 3단계로 투명화.
+- 생성: `python3 scripts/gen-image.py "프롬프트" out.png [--size 1024x1024] [--opaque]` (OpenAI gpt-image-1, 기본 투명 PNG). 키는 환경 네트워크 시크릿(api.openai.com)으로 주입, 코드/커밋에 하드코딩 금지. 프롬프트 예: "pixel art, side view, single sprite, transparent background, no text". 생성 후 3~4단계(트림·최적화) 적용, 기존 에셋과 스타일 일치 확인.
 - 이펙트는 절차적 생성(Python PIL 방사형 그라디언트/스파크/슬래시)이 AI 생성보다 일관·경량.
 
 ## 3. 가공 (ImageMagick `convert`, PIL 설치됨)
