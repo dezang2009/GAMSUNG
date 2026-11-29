@@ -38,12 +38,13 @@ function skillCards(skills) {
 export function homeScreen(ctx) {
   const { state } = ctx;
   const hero = charView(state, HERO_ID);
+  const lead = CHARS[state.chars[state.team.leader] ? state.team.leader : HERO_ID]; // 홈 배경은 리더 캐릭터
   const stage = currentStage(state);
   const need = expForNext(hero.lv);
   const n = Object.keys(state.chars).length;
   return `<section class="screen">
     <div class="home-hero">
-      <img class="cover" src="${stage.art}" alt="${esc(stage.name)}" style="object-position:50% 14%">
+      <img class="cover" src="${lead.art}" alt="${esc(lead.name)}" style="object-position:50% 14%">
       <div class="fade"></div>
       <div class="topbar">
         <img class="avatar" src="assets/art/kimjihun_face.jpg" alt="${hero.name}">
@@ -65,7 +66,6 @@ export function homeScreen(ctx) {
         <div class="sr">${icon('award')}<div class="bar"><i style="width:${Math.min(100, (hero.exp / need) * 100)}%;background:var(--ac)"></i></div><b>${hero.exp} / ${need}</b></div>
       </div>
     </div>
-    <div class="cta-row"><button class="btn big" data-act="to-form" data-id="${stage.id}">${icon('swords')}출근하기</button></div>
   </section>`;
 }
 

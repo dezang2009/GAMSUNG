@@ -36,6 +36,7 @@ function applyTheme() {
 // 화면 전환 방향: 하위 화면으로 들어가면 오른쪽에서, 돌아오면 왼쪽에서, 탭 이동은 페이드+살짝 이동
 const DEPTH = { home: 0, stage: 0, character: 0, bag: 0, company: 0, monster: 1, formation: 1, train: 1, promote: 1, battle: 2, result: 3 };
 let enterAnim = null;
+let navShown = null;
 function render() {
   const s = ui.screen;
   const html = s === 'battle' ? battle.html() : SCREENS[s](ctx);
@@ -46,7 +47,8 @@ function render() {
     enterAnim = null;
   }
   playBars(view);
-  document.getElementById('navwrap').innerHTML = NAV_SCREENS.has(s) ? navHtml(s) : '';
+  const navKey = NAV_SCREENS.has(s) ? s : '';
+  if (navKey !== navShown) { document.getElementById('navwrap').innerHTML = navKey ? navHtml(s) : ''; navShown = navKey; }
   if (s === 'battle') battle.mount();
   if (s === 'stage') centerSelected();
 }

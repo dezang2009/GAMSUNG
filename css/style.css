@@ -31,7 +31,8 @@ img{-webkit-user-drag:none;user-select:none}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .view{overflow:hidden}
-.view>.screen{animation:scr-tab .28s cubic-bezier(.22,.8,.3,1) both}
+/* 전환 애니메이션은 화면이 바뀔 때(data-enter)만. 같은 화면을 다시 그릴 때는 재생하지 않는다(깜빡임 방지). */
+.view>.screen[data-enter]{animation:scr-tab .28s cubic-bezier(.22,.8,.3,1) both}
 .view>.screen[data-enter=forward]{animation-name:scr-fwd}
 .view>.screen[data-enter=back]{animation-name:scr-back}
 @keyframes scr-tab{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
