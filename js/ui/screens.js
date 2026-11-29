@@ -52,7 +52,7 @@ export function homeScreen(ctx) {
         <button class="iconbtn" data-act="settings" aria-label="설정">${icon('settings')}</button>
       </div>
       <div class="home-info">
-        <div class="eyebrow-row"><span class="eyebrow">NEXT · ${ZONE_NAME} ${stage.floor}F${stage.exam ? ' · 승진 시험' : ''}</span><span class="line"></span></div>
+        <div class="eyebrow-row"><span class="eyebrow">NEXT · ${ZONE_NAME} ${stage.floor}F</span><span class="line"></span></div>
         <span class="h-name">${esc(stage.name)}</span>
         <div class="meta-row"><span>${esc(stage.title)}</span><span class="hl">Lv.${stage.lv} · 권장 전투력 ${stagePower(stage)}</span></div>
       </div>
@@ -103,7 +103,7 @@ export function stageScreen(ctx) {
     const right = st === 'locked' ? icon('lock') : st === 'cleared' ? stars(state.cleared[s.id].stars) : '<span class="state">도전 가능</span>';
     return `<button class="row${s.id === sel.id ? ' sel' : ''}${st === 'locked' ? ' locked' : ''}" data-act="pick-stage" data-id="${s.id}" ${s.id === sel.id ? 'aria-current="true"' : ''}>
       <div class="th"><img class="px" src="${s.sprite}" alt=""></div>
-      <div class="txt"><div class="nm">${s.floor}F ${esc(s.name)}${s.exam ? ' · 승진 시험' : ''}</div><div class="sb">Lv.${s.lv} · 권장 ${stagePower(s)}</div></div>
+      <div class="txt"><div class="nm">${s.floor}F ${esc(s.name)}</div><div class="sb">Lv.${s.lv} · 권장 ${stagePower(s)}</div></div>
       ${right}</button>`;
   }).join('');
   const lockedNote = isEv && stageStatus(state, sel) === 'locked' ? '<div class="sb" style="text-align:center;padding:8px">1층을 클리어하면 이벤트가 열려요</div>' : '';
@@ -114,7 +114,7 @@ export function stageScreen(ctx) {
       <div class="head"><h1 class="shadow-t">스테이지</h1><button class="iconbtn" data-act="monster" data-id="${sel.id}" aria-label="${esc(sel.name)} 정보">${icon('info')}</button></div>
       <div class="foot">
         <div class="l">
-          <span class="eyebrow">${sel.event ? '이벤트' : `${ZONE_NAME} · ${sel.floor}F${sel.exam ? ' · 승진 시험' : ''}`}</span>
+          <span class="eyebrow">${sel.event ? '이벤트' : `${ZONE_NAME} · ${sel.floor}F`}</span>
           <span class="name">${sel.event === 'hh' ? '헤드헌터' : sel.event === 'year' ? '연말결산' : esc(sel.name)}</span>
           <div class="meta-row"><span>Lv.${sel.lv}</span><span>권장 전투력 ${stagePower(sel)}</span><span>내 전투력 ${teamPower(state)}</span></div>
         </div>

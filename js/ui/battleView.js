@@ -39,7 +39,7 @@ export class BattleView {
       <div class="battle-art" id="b-art">
         <img class="cover" src="${stage.art}" alt="${esc(stage.name)}" style="object-position:50% 12%">
         <div class="fade"></div>
-        <div class="chips"><span class="chip">${stage.event ? '이벤트' : `${stage.floor}F${stage.exam ? ' · 승진 시험' : ''}`}</span><span class="chip" id="b-turn"></span><span class="chip nextchip" id="b-next"></span></div>
+        <div class="chips"><span class="chip">${stage.event ? '이벤트' : `${stage.floor}F`}</span><span class="chip" id="b-turn"></span><span class="chip nextchip" id="b-next"></span></div>
         <div class="hpwrap">
           <div class="namerow"><span class="en">${esc(stage.name)}</span><span class="el">Lv.${stage.lv}</span></div>
           <div class="intentrow"><span class="intent" id="b-intent"></span></div>
