@@ -229,13 +229,57 @@ export const ZONES = [
       {
         id: 'sales-20', floor: 20, name: '오동현 실장', title: '전세 사기꾼', enemyId: 'ohdonghyun',
         lv: 22, hp: 3100, atk: 400, def: 54, agi: 22, exp: 1780, pay: 37000,
-        boss: true,
         art: 'assets/art/ohdonghyun.jpg', sprite: 'assets/sprites/ohdonghyun.png',
         pattern: ['basic', 0, 'basic', 1, 2, 'basic'],
         skills: [
           A({ id: 'fakelisting', name: '허위 매물 미끼', tag: '일반', icon: 'file-text', desc: '판단력을 흐려 피해를 주고 3턴 동안 대상의 행동력을 30% 낮춥니다.', kind: 'debuffPlayer', dmg: 1.0, mods: [{ stat: 'agi', pct: -30 }], turns: 3 }),
           A({ id: 'flip', name: '말 바꾸기', tag: '디버프', icon: 'megaphone', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 방어력을 20% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.5, mods: [{ stat: 'def', pct: -20 }], turns: 3 }),
           A({ id: 'vanish', name: '잠적 준비', tag: '스킬', icon: 'shield', desc: '4턴 동안 자신의 행동력이 50%, 방어력이 20% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'agi', pct: 50 }, { stat: 'def', pct: 20 }], turns: 4 }),
+        ],
+      },
+      {
+        id: 'sales-21', floor: 21, name: '고봉팔 사장', title: '보증금 사냥꾼', enemyId: 'gobongpal',
+        lv: 23, hp: 3350, atk: 424, def: 57, agi: 23, exp: 1930, pay: 41000,
+        art: 'assets/art/gobongpal.jpg', sprite: 'assets/sprites/gobongpal.png',
+        pattern: ['basic', 0, 'basic', 1, 2, 'basic'],
+        skills: [
+          A({ id: 'bait', name: '허위 매물 미끼', tag: '디버프', icon: 'file-text', desc: '존재하지 않는 매물로 유인해 피해를 주고 3턴 동안 대상의 행동력을 30% 낮춥니다.', kind: 'debuffPlayer', dmg: 0.9, mods: [{ stat: 'agi', pct: -30 }], turns: 3 }),
+          A({ id: 'emptylease', name: '깡통 전세 계약', tag: '디버프', icon: 'gavel', desc: '위험한 계약을 체결해 피해를 주고 4턴 동안 방어력을 25% 낮추며 재산 포인트를 지속적으로 깎습니다.', kind: 'debuffPlayer', dmg: 0.8, mods: [{ stat: 'def', pct: -25 }], turns: 4, dot: { dmg: 20, turns: 3 } }),
+          A({ id: 'runaway', name: '먹튀 잠적', tag: '회피', icon: 'shield', desc: '계약금을 챙긴 뒤 자취를 감춰 3턴 동안 자신의 행동력이 60%, 방어력이 20% 오릅니다.', kind: 'buffSelf', mods: [{ stat: 'agi', pct: 60 }, { stat: 'def', pct: 20 }], turns: 3 }),
+        ],
+      },
+      {
+        id: 'sales-22', floor: 22, name: '박동식 교수', title: '학연 지상주의자', enemyId: 'parkdongsik',
+        lv: 24, hp: 3620, atk: 448, def: 60, agi: 23, exp: 2090, pay: 45000,
+        art: 'assets/art/parkdongsik.jpg', sprite: 'assets/sprites/parkdongsik.png',
+        pattern: ['basic', 1, 'basic', 0, 2, 'basic'],
+        skills: [
+          A({ id: 'filter', name: '학맥 필터링', tag: '디버프', icon: 'skull', desc: '출신 학교를 따져 피해를 주고 3턴 동안 대상의 행동력을 45% 낮춥니다.', kind: 'debuffPlayer', dmg: 1.0, mods: [{ stat: 'agi', pct: -45 }], turns: 3 }),
+          A({ id: 'paperhijack', name: '논문 가로채기', tag: '반사', icon: 'file-text', desc: '연구 성과를 가로채 피해를 주고 3턴 동안 대상의 공격력을 25% 낮춥니다.', kind: 'debuffPlayer', dmg: 1.1, mods: [{ stat: 'atk', pct: -25 }], turns: 3 }),
+          A({ id: 'authority2', name: '절대적인 권위', tag: '패시브', icon: 'gavel', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 공격력을 15%, 방어력을 20% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.5, mods: [{ stat: 'atk', pct: -15 }, { stat: 'def', pct: -20 }], turns: 3 }),
+        ],
+      },
+      {
+        id: 'sales-23', floor: 23, name: '마봉춘 사장', title: '열정페이 강요자', enemyId: 'mabongchun',
+        lv: 25, hp: 3900, atk: 472, def: 64, agi: 24, exp: 2260, pay: 49500,
+        art: 'assets/art/mabongchun.jpg', sprite: 'assets/sprites/mabongchun.png',
+        pattern: ['basic', 0, 'basic', 1, 2, 'basic'],
+        skills: [
+          A({ id: 'passion', name: '열정 강요', tag: '디버프', icon: 'flame', desc: '출전 중인 전원에게 피해를 주고 4턴 동안 행동력을 35% 낮추며 체력을 지속적으로 깎습니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.5, mods: [{ stat: 'agi', pct: -35 }], turns: 4, dot: { dmg: 12, turns: 3 } }),
+          A({ id: 'slavecontract', name: '노예 계약', tag: '지속', icon: 'file-text', desc: '부당한 계약으로 피해를 주고 4턴 동안 방어력을 30% 낮추며 매 턴 추가 피해를 입힙니다.', kind: 'debuffPlayer', dmg: 0.8, mods: [{ stat: 'def', pct: -30 }], turns: 4, dot: { dmg: 22, turns: 4 } }),
+          A({ id: 'unfair', name: '부당 해고', tag: '디버프', icon: 'megaphone', desc: '출전 중인 전원에게 피해를 주고 3턴 동안 공격력을 25% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.6, mods: [{ stat: 'atk', pct: -25 }], turns: 3 }),
+        ],
+      },
+      {
+        id: 'sales-24', floor: 24, name: '최만식 원장', title: '의료계의 제왕', enemyId: 'choimansik',
+        lv: 26, hp: 4200, atk: 500, def: 68, agi: 25, exp: 2440, pay: 55000,
+        boss: true,
+        art: 'assets/art/choimansik.jpg', sprite: 'assets/sprites/choimansik.png',
+        pattern: ['basic', 0, 'basic', 1, 2, 'basic'],
+        skills: [
+          A({ id: 'obey', name: '절대 복종 강요', tag: '디버프', icon: 'skull', desc: '권위로 강한 피해를 주고 대상이 다음 행동을 못 하게 합니다.', kind: 'attack', dmg: 1.2, stun: true }),
+          A({ id: 'unfairhr', name: '부당 인사 명령', tag: '디버프', icon: 'gavel', desc: '출전 중인 전원에게 피해를 주고 4턴 동안 공격력과 방어력을 20% 낮춥니다.', kind: 'debuffPlayer', aoe: true, dmg: 0.6, mods: [{ stat: 'atk', pct: -20 }, { stat: 'def', pct: -20 }], turns: 4 }),
+          A({ id: 'medabuse', name: '의료 갑질', tag: '지속', icon: 'flame', desc: '피해를 주고 5턴 동안 매 턴 정신력을 갉아먹는 지속 피해를 줍니다.', kind: 'attack', dmg: 0.8, dot: { dmg: 26, turns: 5 } }),
         ],
       },
     ],
