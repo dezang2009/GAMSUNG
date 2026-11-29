@@ -1,0 +1,7 @@
+{
+  "appId": "com.gamsung.game",
+  "appName": "직장인 RPG",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0E0C0A" },
+  "backgroundColor": "#0E0C0A"
+}

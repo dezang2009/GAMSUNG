@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+www/
+
+# 확인용 APK 사본
+android/*.apk

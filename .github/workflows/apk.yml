@@ -1,0 +1,31 @@
+# 푸시할 때마다 디버그 APK를 빌드해 'apk-latest' 릴리스에 올린다 (항상 같은 다운로드 링크).
+name: build-apk
+on:
+  push:
+    branches: [ccr-1b857a44-gf25i3]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:web && npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk gamsung-debug.apk
+          gh release delete apk-latest --cleanup-tag -y || true
+          gh release create apk-latest gamsung-debug.apk --target "$GITHUB_SHA" --prerelease \
+            --title "최신 APK" --notes "커밋 ${GITHUB_SHA::7} · $(git log -1 --format=%s)"

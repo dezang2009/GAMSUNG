@@ -1,0 +1,23 @@
+{
+  "name": "gamsung",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "직장인 RPG (모바일 세로 화면, 웹 + Capacitor)",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "sim": "node tests/sim.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "cap:sync": "npm run build:web && npx cap sync android",
+    "apk": "npm run cap:sync && cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.3"
+  }
+}
