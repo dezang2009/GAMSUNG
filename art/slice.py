@@ -5,7 +5,7 @@ from trace import SRC, fg_mask
 im=Image.open(SRC).convert('RGB')
 COLS=[255+74.25*i for i in range(17)]
 ROWS={'surface':[68,150,228,302,376,450],'under':[572,650,725,800,872,950]}
-os.makedirs('sprites',exist_ok=True)
+os.makedirs('sprites',exist_ok=True)  # 이후 companions/, monsters/ 로 정리됨
 CW,CH=72,82
 n=0
 for zone,ys in ROWS.items():
