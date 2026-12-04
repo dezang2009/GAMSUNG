@@ -23,13 +23,13 @@ def fg_mask(c):
             ny,nx=y+dy,x+dx
             if 0<=ny<h and 0<=nx<w and not seen[ny,nx] and not d[ny,nx]:seen[ny,nx]=True;q.append((ny,nx))
     return ~seen
-def trace(c,target_h=40,colors=26,k=3):
+def trace(c,target_h=62,colors=32,k=2):
     m=fg_mask(c);ys,xs=np.where(m)
     box=(xs.min(),ys.min(),xs.max()+1,ys.max()+1)
     c=c.crop(box);m=Image.fromarray((m[box[1]:box[3],box[0]:box[2]]*255).astype('uint8'))
     sc=target_h*k/c.height;big=(max(k,round(c.width*sc)),target_h*k)
     big=(big[0]//k*k,big[1])
-    cb=c.resize(big,Image.LANCZOS);mb=np.asarray(m.resize(big,Image.LANCZOS))>128
+    cb=c.resize(big,Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2,120,2));mb=np.asarray(m.resize(big,Image.LANCZOS))>128
     q=cb.quantize(colors,method=Image.MEDIANCUT,dither=Image.NONE)
     idx=np.asarray(q);pal=np.array(q.getpalette()[:colors*3]).reshape(-1,3)
     h,w=idx.shape[0]//k,idx.shape[1]//k
@@ -39,7 +39,7 @@ def trace(c,target_h=40,colors=26,k=3):
             blk=idx[y*k:(y+1)*k,x*k:(x+1)*k];mk=mb[y*k:(y+1)*k,x*k:(x+1)*k]
             if mk.sum()*2<k*k:continue
             v=blk[mk];cnt=np.bincount(v,minlength=len(pal));col=pal[cnt.argmax()]
-            if col.sum()<150:col=np.array([22,20,34])   # 외곽선 통일
+            if col.sum()<170:col=np.array([22,20,34])   # 외곽선 통일
             out[y,x,:3]=col;out[y,x,3]=255
     return Image.fromarray(out,'RGBA')
 def run(centers,cy,names,scale=10,label='sprite'):
@@ -57,5 +57,5 @@ if __name__=='__main__':
     cmp=Image.new('RGBA',(6*340,2*300),(201,211,255,255))
     for i,(cx,t) in enumerate(zip(cs,outs)):
         o=cut(im,cx,68).resize((70*4,80*4),Image.LANCZOS).convert('RGBA');cmp.alpha_composite(o,(i*340,0))
-        tt=t.resize((t.width*7,t.height*7),Image.NEAREST);cmp.alpha_composite(tt,(i*340,300))
+        tt=t.resize((t.width*5,t.height*5),Image.NEAREST);cmp.alpha_composite(tt,(i*340,300))
     cmp.save('trace_compare.png')
