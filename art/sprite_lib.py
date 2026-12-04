@@ -34,7 +34,7 @@ class C:
             b=Image.new('RGBA',im.size,bg+(255,));b.alpha_composite(im);return b
         return im
 
-SKIN=hx('#ffdcc8')
+SKIN=hx('#f1d5c4')
 def fringe(style,cx=19.5):
     S=set()
     for x in range(7,33):
@@ -81,24 +81,20 @@ def make(hair,outfit,inner,trim,eye,style='short',ears=None,gear=None,pants=None
     # 이마 그림자(앞머리 아래)
     for x in range(9,31):
         c.p[(x,16)]=sh(skin,.86,(10,0,0)) if (x,16) in face else c.p.get((x,16))
-    # 눈
-    LID=sh(hx('#2a2236'),1)
+    # 눈 (작고 덤덤한 반눈꺼풀)
+    LID=hx('#241f30')
     for mirror in(False,True):
         def X(x):return W-1-x if mirror else x
-        for y in range(21,26):
-            for x in range(12,17):
-                c.p[(X(x),y)]=hx('#f6eef0')
-        for y in range(21,26):
-            for x in(13,14,15):
-                f=1.0 if y>22 else .8
-                c.p[(X(x),y)]=sh(eye,f)
-        c.p[(X(14),24)]=sh(eye,1.5,(20,20,30));c.p[(X(15),24)]=sh(eye,1.5,(20,20,30));c.p[(X(14),25)]=sh(eye,1.3,(14,14,24))
-        c.p[(X(13),22)]=hx('#ffffff');c.p[(X(14),21)]=hx('#ffffff')
-        for x in range(11,17):c.p[(X(x),20)]=LID
-        c.p[(X(11),21)]=LID
-        for x in range(12,17):c.p[(X(x),18)]=sh(hair,.7)   # 눈썹
-    c.pts([(18,28),(19,28),(20,28),(21,28)],hx('#c06a68'))
-    c.pts([(10,26),(11,26),(12,26),(27,26),(28,26),(29,26)],mix(skin,hx('#ff8a90'),.55))
+        for y in(22,23,24):
+            for x in range(12,17):c.p[(X(x),y)]=hx('#eee4e4')
+        for y in(22,23,24):
+            for x in(14,15):c.p[(X(x),y)]=sh(eye,.75 if y==22 else .9)
+        c.p[(X(14),23)]=sh(eye,.55);c.p[(X(15),23)]=sh(eye,.55)
+        c.p[(X(14),22)]=hx('#f4f4ff')
+        for x in range(12,17):c.p[(X(x),21)]=LID
+        for x in range(11,16):c.p[(X(x),20)]=sh(skin,.78,(8,0,0))
+        c.p[(X(11),22)]=LID
+    c.pts([(18,28),(19,28),(20,28)],hx('#a85a58'))
     # 앞머리·윗머리
     top=ell(19.5,15,14.5,10.5,ymax=19)|(fringe(style)&ell(19.5,17,14.2,11.5))
     top=(top&rect(4,0,35,26))

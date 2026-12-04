@@ -2,11 +2,11 @@ from sprite_lib import *
 H=hx
 CH=[
 ('A',make(H('#2c2a3e'),H('#2b2d4a'),H('#3a3550'),H('#e8b84a'),H('#2a2e5a'),'short',coat='open')),
-('B',make(H('#4e3d70'),H('#e6ecff'),H('#fafcff'),H('#5a7ad8'),H('#2f3f8a'),'bob',gear='phones',pants=H('#4a5a90'))),
-('C',make(H('#85604a'),H('#30354f'),H('#2a2f44'),H('#e8b84a'),H('#4a3a2a'),'long',ears='cat')),
-('D',make(H('#94704c'),H('#244350'),H('#1f3038'),H('#e0b040'),H('#3a4a3a'),'bob')),
-('E',make(H('#202c62'),H('#e8f0ff'),H('#ffffff'),H('#4a72dc'),H('#2a46b0'),'short',gear='headset',pants=H('#4a5a90'))),
-('F',make(H('#f2cc66'),H('#2c2f4c'),H('#3a3a58'),H('#f0c44a'),H('#3a56c0'),'bob',ears='round')),
+('B',make(H('#3e3458'),H('#e6ecff'),H('#fafcff'),H('#5a7ad8'),H('#2f3f8a'),'bob',gear='phones',pants=H('#4a5a90'))),
+('C',make(H('#6a4c3e'),H('#30354f'),H('#2a2f44'),H('#e8b84a'),H('#4a3a2a'),'long',ears='cat')),
+('D',make(H('#7a5e44'),H('#244350'),H('#1f3038'),H('#e0b040'),H('#3a4a3a'),'bob')),
+('E',make(H('#1e2850'),H('#e8f0ff'),H('#ffffff'),H('#4a72dc'),H('#2a46b0'),'short',gear='headset',pants=H('#4a5a90'))),
+('F',make(H('#d8b45c'),H('#2c2f4c'),H('#3a3a58'),H('#f0c44a'),H('#3a56c0'),'bob',ears='round')),
 ]
 sheet=Image.new('RGBA',(W*6*6,H_:=52*6),(201,211,255,255))
 for i,(n,c) in enumerate(CH):
