@@ -49,6 +49,9 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .sw{width:46px;height:28px;border-radius:14px;background:#d6d6de;position:relative;flex:none}.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--pu)}.sw.on i{left:21px}
 #toast{position:absolute;left:50%;top:calc(var(--st) + 76px);transform:translateX(-50%);background:#1d1d2bdd;color:#fff;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;z-index:9}
 #toast.on{opacity:1}
+#tip{position:absolute;z-index:20;background:#1d1d2bee;color:#fff;font-size:13px;font-weight:700;padding:6px 11px;border-radius:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;transform:translateX(-50%)}#tip.on{opacity:1}
+#tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1d1d2bee}
+[data-tip]{cursor:pointer}
 .panel.bt{flex:1;min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden}.arena{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 85%,#dfe5f2,#f4f6fb 70%);border-radius:20px;margin:6px 0 10px;overflow:hidden}
 .arena::after{content:"";position:absolute;left:18%;right:18%;bottom:14%;height:18px;border-radius:50%;background:#2a2a4a18}
 .px{image-rendering:pixelated}.mon{transition:transform .1s}.mon.hit{animation:hit .25s}
@@ -71,6 +74,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;str
  <div id="nav"></div>
  <div id="win"></div>
  <div id="toast"></div>
+ <div id="tip"></div>
 </div>
 <script>
 const T={
@@ -175,10 +179,10 @@ function nav(){
 function can(w){
  if(w.r){const[a,b]=w.r;return S.gold>=w.gold&&(a===b?own(a)>=2:own(a)>=1&&own(b)>=1)}
  return S.gold>=w.gold&&Object.entries(MK[w.id]).every(([k,v])=>have(k)>=v)}
-function needs(o){return Object.entries(o).map(([k,v])=>`<span class="n ${have(k)>=v?'':'no'}">${im(MAT[k].s)}${have(k)}/${v}</span>`).join('')}
+function needs(o){return Object.entries(o).map(([k,v])=>`<span class="n ${have(k)>=v?'':'no'}" data-tip="${MAT[k].n}">${im(MAT[k].s)}${have(k)}/${v}</span>`).join('')}
 function recipe(w){
- const gd=`<span class="n ${S.gold>=w.gold?'':'no'}"><img src="${GOLD}">${w.gold}</span>`;
- if(w.r){const[a,b]=w.r;const need=a===b?2:1;const c=id=>`<span class="n ${own(id)>=need?'':'no'}">${wi(W[id],'rs')}${own(id)}/${need}</span>`;
+ const gd=`<span class="n ${S.gold>=w.gold?'':'no'}" data-tip="골드"><img src="${GOLD}">${w.gold}</span>`;
+ if(w.r){const[a,b]=w.r;const need=a===b?2:1;const c=id=>`<span class="n ${own(id)>=need?'':'no'}" data-tip="${W[id].n} (T${W[id].t})">${wi(W[id],'rs')}${own(id)}/${need}</span>`;
   return `<div class="need">${c(a)}<span class="op">+</span>${c(b)}${gd}</div>`}
  return `<div class="need">${needs(MK[w.id])}${gd}</div>`}
 // ---------- 메인 화면 ----------
@@ -266,8 +270,11 @@ window.nativeBack=function(){
  if(tab!=='home'){tab='home';view();return true}
  if(Date.now()-lastBack<2000)return false;
  lastBack=Date.now();toast('한 번 더 누르면 종료돼요',1800);return true};
+function showTip(el){const t=$('tip'),a=$('app').getBoundingClientRect(),r=el.getBoundingClientRect();t.textContent=el.dataset.tip;t.classList.add('on');
+ const w=t.offsetWidth;let x=r.left+r.width/2-a.left;x=Math.max(w/2+6,Math.min(a.width-w/2-6,x));t.style.left=x+'px';t.style.top=(r.top-a.top-t.offsetHeight-9)+'px';clearTimeout(showTip.t);showTip.t=setTimeout(()=>t.classList.remove('on'),1800)}
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let c;
+ const tp=q('[data-tip]');if(tp){showTip(tp);return}$('tip').classList.remove('on');
  if(q('[data-back]')){window.nativeBack()}
  else if(c=q('[data-win]')){openWin(c.dataset.win)}
  else if(c=q('[data-k]')){tab=c.dataset.k;if(tab==='adv')F=null;view()}
