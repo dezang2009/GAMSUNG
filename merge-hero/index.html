@@ -17,7 +17,7 @@ body{margin:0;background:#0b0b1a;color:#fff;font-family:"DotGothic16","Malgun Go
 .tab.on{background:#1d4fd8;border-color:#7ab0ff;color:#fff;box-shadow:0 0 8px #3b6ff0}
 .stat{display:flex;justify-content:space-between;padding:4px 12px;font-size:13px}
 .battle{margin:4px 8px;padding:8px;background:#12122a;border:2px solid #334;text-align:center}
-.mon{font-size:44px;line-height:1;transition:transform .08s}
+.mon{height:100px;display:flex;justify-content:center;transition:transform .08s}
 .mon.hit{transform:scale(.85) rotate(-8deg)}
 .hp{height:10px;background:#411;border:1px solid #000;margin-top:6px}
 .hp i{display:block;height:100%;background:linear-gradient(#f55,#c22);width:100%}
@@ -25,7 +25,7 @@ body{margin:0;background:#0b0b1a;color:#fff;font-family:"DotGothic16","Malgun Go
 .cell{aspect-ratio:1;background:#0008;border:2px solid #2a2a50;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .cell.sel{outline:3px solid #ff0;z-index:2}
 .cell.can{outline:3px dashed #5f5}
-.item{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1}
+.item{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.item .px{width:62%;height:62%}
 .item b{font-size:10px;margin-top:2px;text-shadow:1px 1px 0 #000;font-weight:normal}
 .t0{background:#3a3a44;border-color:#888}.t1{background:#17356b;border-color:#5aa0ff}
 .t2{background:#6a1a5a;border-color:#ff5ad8}.t3{background:#7a5a00;border-color:#ffd23a;box-shadow:0 0 10px #fc0}
@@ -35,7 +35,7 @@ button{font-family:inherit;font-size:15px;font-weight:bold;padding:12px;border:2
 #spawn{flex:2;background:#1d9b4a}#book{flex:1;background:#7a3fd0}#auto{flex:1;background:#555}
 #spawn:disabled{background:#444;color:#888}
 .msg{height:20px;text-align:center;font-size:13px;color:#ffd23a}
-#dex{position:fixed;inset:0;background:#0b0b1af0;display:none;flex-direction:column;align-items:center;overflow:auto;z-index:10}
+#dex{position:fixed;inset:0;background:#0b0b1a;display:none;flex-direction:column;align-items:center;overflow:auto;z-index:10}
 #dex.on{display:flex}
 #dexin{width:100%;max-width:480px}
 .row{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 8px;padding:8px;background:#0006}
@@ -45,7 +45,7 @@ button{font-family:inherit;font-size:15px;font-weight:bold;padding:12px;border:2
 .tag.g1{background:#2a6fe0}.tag.g2{background:#e83fc0}.tag.g3{background:#d9a400}
 .op{font-size:22px;color:#fc6}
 .close{margin:12px;background:#a33}
-.unk{filter:brightness(0);opacity:.5}
+.px{image-rendering:pixelated;width:76%;height:76%;object-fit:contain}.px.big{width:64px;height:64px}.ic .px{width:52px;height:52px}.mon .px{width:96px;height:96px}.unk{filter:brightness(0);opacity:.5}
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@ button{font-family:inherit;font-size:15px;font-weight:bold;padding:12px;border:2
  <div class="hdr"><small>아이템</small><h1>합성 영웅</h1></div>
  <div class="tabs" id="tabs"></div>
  <div class="stat"><span>💰 <span id="gold"></span></span><span>⚔ 전투력 <span id="pow"></span></span><span>스테이지 <span id="stg"></span></span></div>
- <div class="battle"><div class="mon" id="mon">👾</div><div class="hp"><i id="hp"></i></div></div>
+ <div class="battle"><div class="mon" id="mon"></div><div class="hp"><i id="hp"></i></div></div>
  <div class="msg" id="msg"></div>
  <div class="board" id="board"></div>
  <div class="btns"><button id="spawn"></button><button id="book">📖 도감</button><button id="auto">자동합성 OFF</button></div>
@@ -63,27 +63,90 @@ button{font-family:inherit;font-size:15px;font-weight:bold;padding:12px;border:2
 const GN=['일반','희귀','영웅','전설'];
 // 직업별: 기본4 → 희귀4 → 영웅4 → 전설2
 const CLS=[
- {n:'전사',m:['👹','🧟','🐗','🐉'],names:[
+ {n:'전사',names:[
   ['목검','불씨','황금조각','용알'],['철검','불꽃','황금덩이','새끼용'],
-  ['그레이트소드','플레임 소드','황금 용자상','드래곤'],['기적의 검','드래곤 파이어 소드']],
-  ic:[['🗡️','🔥','🪙','🥚'],['⚔️','🌋','🧱','🐲'],['🔱','🏮','🗿','🐉'],['🌟','☄️']]},
- {n:'레인저',m:['🦇','🐺','🕷️','🦂'],names:[
+  ['그레이트소드','플레임 소드','황금 용자상','드래곤'],['기적의 검','드래곤 파이어 소드']]},
+ {n:'레인저',names:[
   ['나뭇가지','깃털','화살촉','독액'],['활','화살통','독침','독개구리'],
-  ['장궁','바람의 화살','맹독 단검','독룡'],['세계수의 활','독룡의 송곳니']],
-  ic:[['🌿','🪶','🔺','🧪'],['🏹','🎯','📍','🐸'],['🎋','🌪️','🗡️','🦎'],['🌳','🦷']]},
- {n:'마법사',m:['👻','💀','🧌','🦑'],names:[
+  ['장궁','바람의 화살','맹독 단검','독룡'],['세계수의 활','독룡의 송곳니']]},
+ {n:'마법사',names:[
   ['수정','마력','마법서','별조각'],['지팡이','마나석','주문서','유성'],
-  ['대마법 지팡이','마력의 구슬','금서','별의 파편'],['성자의 지팡이','우주의 서']],
-  ic:[['💎','🔮','📖','⭐'],['🪄','💠','📜','🌠'],['🧙','🔯','📕','🌌'],['👑','🪐']]},
+  ['대마법 지팡이','마력의 구슬','금서','별의 파편'],['성자의 지팡이','우주의 서']]},
 ];
 // 아이템 생성: id = c*100+idx
 const ITEMS={},REC=[];
 CLS.forEach((c,ci)=>{
  let k=0;const id=(t,i)=>ci*100+(t===0?i:t===1?4+i:t===2?8+i:12+i);
- for(let t=0;t<4;t++)c.names[t].forEach((n,i)=>ITEMS[id(t,i)]={id:id(t,i),n,e:c.ic[t][i],t,c:ci});
+ for(let t=0;t<4;t++)c.names[t].forEach((n,i)=>ITEMS[id(t,i)]={id:id(t,i),n,t,c:ci});
  for(let i=0;i<4;i++){REC.push([id(0,i),id(0,i),id(1,i)]);REC.push([id(1,i),id(1,i),id(2,i)]);}
  REC.push([id(2,0),id(2,2),id(3,0)]);REC.push([id(2,1),id(2,3),id(3,1)]);
 });
+
+// ===== 픽셀 아트 =====
+const T={
+sword:`...oo...|..obbo..|..oabo..|..oabo..|..oabo..|..oabo..|..oabo..|..oabo..|.ooaaoo.|occooocc|.ooddoo.|...odo..|...odo..|...occo..`,
+big:`....oo....|...obbo...|...obao...|...obao...|...obao...|...obao...|...obao...|...obao...|...obao...|.oooaaooo.|oaccbbccao|.ooooddooo|....odo...|....odo...|...occco..`,
+flame:`...oo...|..oaao..|..oaabo.|.oaabbo.|.oabbco.|oaabbcco|oaabccco|oaabccco|.oaaccoo.|..oaaoo.|...oo...`,
+bar:`...oooooooo|..obbbbbbao|.obbaaaaaao|oooooooooo.|oaaaaaaaao.|oaaaaaaaoo.|oooooooooo.`,
+coin:`..oooooo..|.obbbaaao.|oabbaaaaao|oabaaaaaao|oaaaaacaao|.oaaaaaoo.|..oooooo..`,
+egg:`...oooo...|..obbaao..|.obbaaaao.|.obaacaao.|oabaaaaaao|oabaaccaao|oaaaaaaaao|.oaaaaaao.|..oaaaao..|...oooo...`,
+dragon:`.o........o.|.oo.oooo.oo.|..ooaaaaoo..|.oabbaabbao.|.oaweaaweao.|.oaaaaaaaao.|..oaaccaao..|..oaaaaaao..|...oooooo...`,
+statue:`..oooooo..|..oabbao..|..oaaaao..|...oaao...|.ooaaaaoo.|oaabbbbaao|oaabaabaao|.oaaaaaao.|.oaaaaaao.|oooooooooo`,
+bow:`oo.......|oabo.....|.oabo..c.|..oabo.c.|...oabo.c|...oabo.c|...oabo.c|..oabo.c.|.oabo..c.|oabo.....|oo.......`,
+arrow:`...oo...|..obbo..|.obbaao.|oooaaooo|...oao..|...oao..|...odo..|...odo..|..occo..|.occcco.`,
+feather:`.......oo.|......obbo|.....obbao|....obbaao|...obbaao.|..obbaao..|.obbaao...|obbaoo....|oaoo......|ooo.......`,
+gem:`...oo...|..obbo..|.obbaao.|obbaaaao|obaaaaao|.oaaaao.|..oaao..|...oo...`,
+orb:`..oooooo..|.obbbaaao.|obbwaaaaao|obwaaaaaao|oaaaaaaaco|oaaaaaacco|.oaaaaccoo|..oooooo..|...oddo...`,
+book:`.oooooooo.|oaaaabbbao|oaccccbbao|oaccccbbao|oaaaaabbao|oaaaaabbao|oaaaaabbao|owwwwwwwwo|.oooooooo.`,
+staff:`..oooo..|.oabbao.|.obwaao.|.oaaaco.|..oooo..|...odo..|...odo..|...odo..|...odo..|...odo..|..oddo..`,
+star:`.....oo.....|....obbo....|....oabo....|ooooaabaoooo|obbbaaaaabbo|.oabaaaaabo.|..oaaaaaao..|..oaaoaaao..|.oaaoo.oaao.|.ooo....ooo.`,
+potion:`...oo...|...ow...|..oooo..|..oaao..|.oabbao.|oabbaaao|oaccccao|oaccccao|.oaaaao.|..oooo..`,
+tip:`...oo...|..obbo..|..oabo..|.obaabo.|.oaaaao.|oaaaaaao|oooooooo|...odo..|...odo..`,
+scroll:`.oooooooo.|oaabbbbaao|.oawwwwao.|.oawcwwao.|.oawwcwao.|.oawwwwao.|oaabbbbaao|.oooooooo.`,
+comet:`.....oooo.|....obbaao|...obbaaao|..ooaaaaoo|.oc.oaaoo.|oc...oo...|c.........`,
+slime:`...oooooo...|..oabbaaao..|.oabaaaaaao.|oaaaaaaaaaao|oaaeeaaeeaao|oaaeeaaeeaao|oaaaaaaaaaao|oaaacccaaaao|.oaaaaaaaao.|..oooooooo..`,
+bat:`o..........o|oo...oo...oo|ooo.oaao.ooo|oaooaaaaooao|oaaoaweaoaao|oaaaaaaaaaao|.oaaoaaoaao.|..oo.oo.oo..`,
+skull:`..oooooo..|.owwwwwwo.|owwwwwwwwo|oweewweewo|oweewweewo|owwwooowwo|.owwwwwwo.|..owowo..|..oooooo..`,
+ghost:`..oooooo..|.obbbbbbo.|obbaaaaaao|obaeaaeaao|oaaaaaaaao|oaaaccaaao|oaaaaaaaao|oaoaaoaoao|.o.oo.o.o.`
+};
+const P={
+ wood:{a:'#a8743a',b:'#d8a460',c:'#6a4420',d:'#6a4420'},
+ steel:{a:'#7f8fb8',b:'#dfe8ff',c:'#4a63d8',d:'#7a4a22'},
+ blue:{a:'#4a7af0',b:'#bcd4ff',c:'#1a3fb0',d:'#7a4a22'},
+ gold:{a:'#f0b020',b:'#fff2a0',c:'#c87810',d:'#7a4a22'},
+ fire:{a:'#ff8a1a',b:'#ffd23a',c:'#e02a1a',d:'#7a4a22'},
+ red:{a:'#e0302a',b:'#ff9a7a',c:'#8a1010',d:'#5a2a1a'},
+ vio:{a:'#8a7af0',b:'#c4baff',c:'#5a4ac8',d:'#6a3a88'},
+ green:{a:'#4fb04f',b:'#a8f098',c:'#2a7a3a',d:'#6a4420'},
+ pur:{a:'#a040e0',b:'#e0a0ff',c:'#6a20a8',d:'#5a3a22'},
+ white:{a:'#e8e8f0',b:'#ffffff',c:'#a0a8c0',d:'#707080'},
+ cyan:{a:'#3ab8e8',b:'#b0f0ff',c:'#1a6aa8',d:'#7a4a22'},
+ dark:{a:'#40306a',b:'#8a70d8',c:'#f0c030',d:'#2a2040'}
+};
+const ART=[
+ [['sword','wood'],['flame','fire'],['bar','gold'],['egg','vio'],
+  ['sword','steel'],['flame','red'],['coin','gold'],['dragon','vio'],
+  ['big','blue'],['big','fire'],['statue','gold'],['dragon','red'],['big','gold'],['big','red']],
+ [['arrow','wood'],['feather','white'],['tip','steel'],['potion','green'],
+  ['bow','wood'],['arrow','steel'],['tip','green'],['dragon','green'],
+  ['bow','gold'],['arrow','cyan'],['sword','green'],['dragon','pur'],['bow','green'],['tip','pur']],
+ [['gem','cyan'],['orb','pur'],['book','pur'],['star','gold'],
+  ['staff','wood'],['gem','pur'],['scroll','white'],['comet','cyan'],
+  ['staff','blue'],['orb','blue'],['book','red'],['star','cyan'],['staff','gold'],['book','dark']]
+];
+const MON=[['slime','green'],['bat','pur'],['skull','white'],['ghost','cyan']];
+const _ic={};
+function spr(tpl,pal,px){
+ const k=tpl+pal;if(_ic[k])return _ic[k];
+ const rows=T[tpl].split('|'),w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+ const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+ const ox=Math.floor((16-w)/2),oy=Math.floor((16-h)/2),p=P[pal];
+ const col={o:'#14141f',w:'#fff',e:'#111',a:p.a,b:p.b,c:p.c,d:p.d};
+ rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(col[ch]){x.fillStyle=col[ch];x.fillRect(ox+i,oy+j,1,1)}}));
+ return _ic[k]=c.toDataURL();
+}
+const icon=id=>{const a=ART[Math.floor(id/100)][id%100];return spr(a[0],a[1])};
+const img=(src,cls='px')=>`<img class="${cls}" src="${src}">`;
 const POW=[1,4,18,90];
 const find=(a,b)=>{const r=REC.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));return r?r[2]:null};
 const S=JSON.parse(localStorage.mh||'null')||{gold:60,stage:1,board:Array(30).fill(null),spawned:0,found:{},auto:false,mhp:null};
@@ -95,7 +158,7 @@ const cost=()=>10+Math.floor(S.spawned/4)*2;
 const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',1800)};
 function found(i){S.found[i]=1}
 function newMon(){maxhp=Math.floor(40*Math.pow(1.32,S.stage-1));mhp=maxhp;
- const m=CLS[S.stage%3].m;$('mon').textContent=S.stage%5===0?'👑':m[S.stage%4]}
+ const m=S.stage%5===0?['dragon','red']:MON[S.stage%4];$('mon').innerHTML=img(spr(m[0],m[1]),'px mon')}
 function render(){
  $('tabs').innerHTML=CLS.map((c,i)=>`<div class="tab ${i===tab?'on':''}" data-t="${i}">${c.n}</div>`).join('');
  $('gold').textContent=S.gold;$('pow').textContent=power();$('stg').textContent=S.stage;
@@ -105,7 +168,7 @@ function render(){
  $('board').innerHTML=S.board.map((id,i)=>{
   const it=id!=null?ITEMS[id]:null;
   const can=sit!=null&&i!==sel&&it&&find(sit,id)!=null;
-  return `<div class="cell ${it?'t'+it.t:''} ${i===sel?'sel':''} ${can?'can':''}" data-i="${i}">${it?`<div class="item">${it.e}<b>${it.n.length>5?it.n.slice(0,5)+'…':it.n}</b></div>`:''}</div>`}).join('');
+  return `<div class="cell ${it?'t'+it.t:''} ${i===sel?'sel':''} ${can?'can':''}" data-i="${i}">${it?`<div class="item">${img(icon(id))}<b>${it.n.length>5?it.n.slice(0,5)+'…':it.n}</b></div>`:''}</div>`}).join('');
 }
 function spawn(){
  const c=cost();if(S.gold<c)return;const e=S.board.indexOf(null);if(e<0)return msg('보드가 가득 찼어요');
@@ -127,8 +190,8 @@ $('board').addEventListener('pointerdown',e=>{
 addEventListener('pointermove',e=>{
  if(!drag)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8&&S.board[drag.i]!=null){
-  drag.moved=true;const g=document.createElement('div');g.textContent=ITEMS[S.board[drag.i]].e;
-  g.style.cssText='position:fixed;font-size:44px;pointer-events:none;z-index:20;transform:translate(-50%,-50%)';
+  drag.moved=true;const g=document.createElement('div');g.innerHTML=img(icon(S.board[drag.i]),'px big');
+  g.style.cssText='position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-50%)';
   document.body.appendChild(g);drag.g=g}
  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}
 });
@@ -160,7 +223,7 @@ setInterval(()=>{
 // 도감
 function dex(c){
  const slot=(id)=>{const it=ITEMS[id],ok=S.found[id];
-  return `<div class="rc"><div class="ic t${it.t} ${ok?'':'unk'}">${it.e}</div>${ok?it.n:'???'}<span class="tag g${it.t}">${GN[it.t]}</span></div>`};
+  return `<div class="rc"><div class="ic t${it.t} ${ok?'':'unk'}">${img(icon(id))}</div>${ok?it.n:'???'}<span class="tag g${it.t}">${GN[it.t]}</span></div>`};
  const rows=REC.filter(r=>ITEMS[r[0]].c===c).map(r=>`<div class="row">${slot(r[0])}<span class="op">+</span>${slot(r[1])}<span class="op">▶</span>${slot(r[2])}</div>`).join('');
  return rows}
 let dc=0;
