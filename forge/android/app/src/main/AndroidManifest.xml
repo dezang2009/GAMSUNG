@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="GAMSUNG" android:icon="@mipmap/ic_launcher" android:allowBackup="true"
+    <application android:label="SWORDOS" android:icon="@mipmap/ic_launcher" android:allowBackup="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true"
             android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden">
