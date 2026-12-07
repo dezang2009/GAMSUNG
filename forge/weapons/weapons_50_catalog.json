@@ -1,0 +1,1202 @@
+[
+  {
+    "no": 1,
+    "id": "WPN_SWD_01",
+    "category": "검류",
+    "tier": "T1",
+    "name_kr": "녹슨 철검",
+    "concept_kr": "기본 단조 검",
+    "pixel_spec_kr": "단일 캔버스·직선/계단형 도트·흰/회색/검은색 대비·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "[]",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 2,
+    "id": "WPN_SWD_02",
+    "category": "검류",
+    "tier": "T2",
+    "name_kr": "단조 롱소드",
+    "concept_kr": "균형 잡힌 직검",
+    "pixel_spec_kr": "단일 캔버스·깔끔한 날 선·어두운 외곽선·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_01 + WPN_SWD_01",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 3,
+    "id": "WPN_SWD_03",
+    "category": "검류",
+    "tier": "T3",
+    "name_kr": "카타나",
+    "concept_kr": "곡선 외날 검",
+    "pixel_spec_kr": "단일 캔버스·날카로운 곡선 날·짧은 코등이·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_02 + WPN_DGR_12",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 4,
+    "id": "WPN_SWD_04",
+    "category": "검류",
+    "tier": "T4",
+    "name_kr": "세이버",
+    "concept_kr": "기병용 곡검",
+    "pixel_spec_kr": "단일 캔버스·부드러운 곡선·가드 포인트·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_03 + WPN_SWD_02",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 5,
+    "id": "WPN_SWD_05",
+    "category": "검류",
+    "tier": "T5",
+    "name_kr": "바스타드 소드",
+    "concept_kr": "중형 양손검",
+    "pixel_spec_kr": "단일 캔버스·두꺼운 칼날·십자형 가드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_04 + WPN_BLT_23",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 6,
+    "id": "WPN_SWD_06",
+    "category": "검류",
+    "tier": "T6",
+    "name_kr": "레이피어",
+    "concept_kr": "세밀한 찌르기 검",
+    "pixel_spec_kr": "단일 캔버스·가늘고 긴 날·장식 가드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_04 + WPN_DGR_15",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 7,
+    "id": "WPN_SWD_07",
+    "category": "검류",
+    "tier": "T7",
+    "name_kr": "그레이트 소드",
+    "concept_kr": "대형 대검",
+    "pixel_spec_kr": "단일 캔버스·넓은 칼날·강한 명암 대비·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_05 + WPN_SWD_05",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 8,
+    "id": "WPN_SWD_08",
+    "category": "검류",
+    "tier": "T8",
+    "name_kr": "모노크롬 블레이드",
+    "concept_kr": "고대 흑백 검",
+    "pixel_spec_kr": "단일 캔버스·순백/순흑 강대비·정교한 문양·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_07 + WPN_SPC_44",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 9,
+    "id": "WPN_SWD_09",
+    "category": "검류",
+    "tier": "T9",
+    "name_kr": "이클립스 소드",
+    "concept_kr": "일식 대검",
+    "pixel_spec_kr": "단일 캔버스·어두운 코어와 밝은 엣지·부유 파편·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_08 + WPN_SWD_07",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 10,
+    "id": "WPN_SWD_10",
+    "category": "검류",
+    "tier": "T10",
+    "name_kr": "제니스 소버린",
+    "concept_kr": "최종 합성 검",
+    "pixel_spec_kr": "단일 캔버스·화려한 실루엣·고대비 흑백 코어·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SWD_09 + WPN_SPC_50",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 11,
+    "id": "WPN_DGR_11",
+    "category": "단검/투척류",
+    "tier": "T1",
+    "name_kr": "주머니 단검",
+    "concept_kr": "소형 기본 단검",
+    "pixel_spec_kr": "단일 캔버스·짧은 칼날·단순 손잡이·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "[]",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 12,
+    "id": "WPN_DGR_12",
+    "category": "단검/투척류",
+    "tier": "T2",
+    "name_kr": "스틸레토",
+    "concept_kr": "가늘고 날카로운 단검",
+    "pixel_spec_kr": "단일 캔버스·뾰족한 팁·얇은 크로스 가드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_11 + WPN_DGR_11",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 13,
+    "id": "WPN_DGR_13",
+    "category": "단검/투척류",
+    "tier": "T3",
+    "name_kr": "쿠나이",
+    "concept_kr": "투척용 단검",
+    "pixel_spec_kr": "단일 캔버스·고리형 폼멜·대칭 날·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_12 + WPN_DGR_11",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 14,
+    "id": "WPN_DGR_14",
+    "category": "단검/투척류",
+    "tier": "T4",
+    "name_kr": "쿠크리",
+    "concept_kr": "안쪽으로 굽은 날",
+    "pixel_spec_kr": "단일 캔버스·역곡선 날·두꺼운 등·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_13 + WPN_SWD_02",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 15,
+    "id": "WPN_DGR_15",
+    "category": "단검/투척류",
+    "tier": "T5",
+    "name_kr": "쌍날 단검",
+    "concept_kr": "비대칭 이중 엣지 단검",
+    "pixel_spec_kr": "단일 캔버스·이중 팁·균형 가드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_14 + WPN_DGR_12",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 16,
+    "id": "WPN_DGR_16",
+    "category": "단검/투척류",
+    "tier": "T6",
+    "name_kr": "섀도우 크라이스",
+    "concept_kr": "물결무늬 단검",
+    "pixel_spec_kr": "단일 캔버스·물결 실루엣·어두운 음영·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_15 + WPN_DGR_13",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 17,
+    "id": "WPN_DGR_17",
+    "category": "단검/투척류",
+    "tier": "T7",
+    "name_kr": "차크람 엣지",
+    "concept_kr": "원형 투척 칼날",
+    "pixel_spec_kr": "단일 캔버스·링 형태·외곽 톱니/엣지·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_16 + WPN_SPC_43",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 18,
+    "id": "WPN_DGR_18",
+    "category": "단검/투척류",
+    "tier": "T8",
+    "name_kr": "팬텀 나이프",
+    "concept_kr": "잔상형 단검",
+    "pixel_spec_kr": "단일 캔버스·날카로운 선·후광/잔상 픽셀·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_17 + WPN_DGR_16",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 19,
+    "id": "WPN_DGR_19",
+    "category": "단검/투척류",
+    "tier": "T9",
+    "name_kr": "보이드 팽",
+    "concept_kr": "심연 송곳니 단검",
+    "pixel_spec_kr": "단일 캔버스·어두운 코어·밝은 엣지 라인·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_18 + WPN_SWD_08",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 20,
+    "id": "WPN_DGR_20",
+    "category": "단검/투척류",
+    "tier": "T10",
+    "name_kr": "아스트랄 엣지",
+    "concept_kr": "최종 합성 단검",
+    "pixel_spec_kr": "단일 캔버스·대칭 날·부유 파편 픽셀·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_DGR_19 + WPN_SPC_50",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 21,
+    "id": "WPN_BLT_21",
+    "category": "둔기/해머",
+    "tier": "T1",
+    "name_kr": "목봉 클럽",
+    "concept_kr": "기본 둔기",
+    "pixel_spec_kr": "단일 캔버스·직선 봉·두툼한 타격부·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "[]",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 22,
+    "id": "WPN_BLT_22",
+    "category": "둔기/해머",
+    "tier": "T2",
+    "name_kr": "철제 메이스",
+    "concept_kr": "금속 타격 둔기",
+    "pixel_spec_kr": "단일 캔버스·원통형 헤드·보강 링·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_21 + WPN_BLT_21",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 23,
+    "id": "WPN_BLT_23",
+    "category": "둔기/해머",
+    "tier": "T3",
+    "name_kr": "대장간 해머",
+    "concept_kr": "작업용 망치",
+    "pixel_spec_kr": "단일 캔버스·직각 헤드·긴 자루·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_22 + WPN_DGR_11",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 24,
+    "id": "WPN_BLT_24",
+    "category": "둔기/해머",
+    "tier": "T4",
+    "name_kr": "플레일",
+    "concept_kr": "사슬 연결 철퇴",
+    "pixel_spec_kr": "단일 캔버스·자루+체인+구체 헤드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_23 + WPN_BLT_22",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 25,
+    "id": "WPN_BLT_25",
+    "category": "둔기/해머",
+    "tier": "T5",
+    "name_kr": "워해머",
+    "concept_kr": "전투용 중형 해머",
+    "pixel_spec_kr": "단일 캔버스·타격면+후면 스파이크/픽·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_24 + WPN_SWD_03",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 26,
+    "id": "WPN_BLT_26",
+    "category": "둔기/해머",
+    "tier": "T6",
+    "name_kr": "모닝스타",
+    "concept_kr": "돌기형 철퇴",
+    "pixel_spec_kr": "단일 캔버스·구체 헤드+규칙적 돌기·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_25 + WPN_BLT_23",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 27,
+    "id": "WPN_BLT_27",
+    "category": "둔기/해머",
+    "tier": "T7",
+    "name_kr": "스매셔 메이스",
+    "concept_kr": "초대형 분쇄 둔기",
+    "pixel_spec_kr": "단일 캔버스·무거운 헤드·강한 음영·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_26 + WPN_SWD_06",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 28,
+    "id": "WPN_BLT_28",
+    "category": "둔기/해머",
+    "tier": "T8",
+    "name_kr": "아이언 앤빌 해머",
+    "concept_kr": "모루 형태 해머",
+    "pixel_spec_kr": "단일 캔버스·모루 실루엣·고대비 면 분할·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_27 + WPN_SPC_45",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 29,
+    "id": "WPN_BLT_29",
+    "category": "둔기/해머",
+    "tier": "T9",
+    "name_kr": "그래비티 몰",
+    "concept_kr": "중력 코어 망치",
+    "pixel_spec_kr": "단일 캔버스·코어 중심부·대칭 날개/헤드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_28 + WPN_BLT_27",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 30,
+    "id": "WPN_BLT_30",
+    "category": "둔기/해머",
+    "tier": "T10",
+    "name_kr": "오메가 임팩트",
+    "concept_kr": "최종 합성 해머",
+    "pixel_spec_kr": "단일 캔버스·웅장한 헤드·순백/순흑 대비·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_BLT_29 + WPN_SPC_50",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 31,
+    "id": "WPN_PLM_31",
+    "category": "창/폴암",
+    "tier": "T1",
+    "name_kr": "나무 창",
+    "concept_kr": "기본 장창",
+    "pixel_spec_kr": "단일 캔버스·긴 직선 자루·단순 촉·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "[]",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 32,
+    "id": "WPN_PLM_32",
+    "category": "창/폴암",
+    "tier": "T2",
+    "name_kr": "철창",
+    "concept_kr": "금속 촉 창",
+    "pixel_spec_kr": "단일 캔버스·마름모/잎사귀 촉·소켓 링·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_31 + WPN_PLM_31",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 33,
+    "id": "WPN_PLM_33",
+    "category": "창/폴암",
+    "tier": "T3",
+    "name_kr": "스피어",
+    "concept_kr": "균형형 전투창",
+    "pixel_spec_kr": "단일 캔버스·날렵한 촉·자루 마디·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_32 + WPN_DGR_12",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 34,
+    "id": "WPN_PLM_34",
+    "category": "창/폴암",
+    "tier": "T4",
+    "name_kr": "할버드",
+    "concept_kr": "도끼날 결합 폴암",
+    "pixel_spec_kr": "단일 캔버스·촉+측면 도끼날+후면 갈고리·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_33 + WPN_BLT_23",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 35,
+    "id": "WPN_PLM_35",
+    "category": "창/폴암",
+    "tier": "T5",
+    "name_kr": "글레이브",
+    "concept_kr": "외날 장도형 폴암",
+    "pixel_spec_kr": "단일 캔버스·긴 자루·곡선 외날 헤드·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_34 + WPN_SWD_03",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 36,
+    "id": "WPN_PLM_36",
+    "category": "창/폴암",
+    "tier": "T6",
+    "name_kr": "파르티잔",
+    "concept_kr": "측면 날개형 창",
+    "pixel_spec_kr": "단일 캔버스·중앙 촉+양옆 소형 날개·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_35 + WPN_PLM_33",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 37,
+    "id": "WPN_PLM_37",
+    "category": "창/폴암",
+    "tier": "T7",
+    "name_kr": "랜스",
+    "concept_kr": "돌격용 중장창",
+    "pixel_spec_kr": "단일 캔버스·가드 디스크·두꺼운 샤프트·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_36 + WPN_BLT_25",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 38,
+    "id": "WPN_PLM_38",
+    "category": "창/폴암",
+    "tier": "T8",
+    "name_kr": "트라이던트",
+    "concept_kr": "삼지창",
+    "pixel_spec_kr": "단일 캔버스·중앙+좌우 세 갈래 촉·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_37 + WPN_SPC_46",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 39,
+    "id": "WPN_PLM_39",
+    "category": "창/폴암",
+    "tier": "T9",
+    "name_kr": "발키리 랜스",
+    "concept_kr": "날개 문양 창",
+    "pixel_spec_kr": "단일 캔버스·대칭 날개 형태·정교한 엣지·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_38 + WPN_SWD_08",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 40,
+    "id": "WPN_PLM_40",
+    "category": "창/폴암",
+    "tier": "T10",
+    "name_kr": "세레스티얼 스피어",
+    "concept_kr": "최종 합성 폴암",
+    "pixel_spec_kr": "단일 캔버스·긴 실루엣·고대비 코어·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_PLM_39 + WPN_SPC_50",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 41,
+    "id": "WPN_SPC_41",
+    "category": "특수/코어병기",
+    "tier": "T1",
+    "name_kr": "합성 코어 스톤",
+    "concept_kr": "기본 코어 재료",
+    "pixel_spec_kr": "단일 캔버스·다각형/원형 코어·단순 문양·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "[]",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 42,
+    "id": "WPN_SPC_42",
+    "category": "특수/코어병기",
+    "tier": "T2",
+    "name_kr": "기어 엣지",
+    "concept_kr": "톱니 결합 무기",
+    "pixel_spec_kr": "단일 캔버스·톱니바퀴+칼날 조합·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_41 + WPN_DGR_11",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 43,
+    "id": "WPN_SPC_43",
+    "category": "특수/코어병기",
+    "tier": "T3",
+    "name_kr": "링 블레이드",
+    "concept_kr": "고리형 특수 무기",
+    "pixel_spec_kr": "단일 캔버스·원형 링·내외부 엣지·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_42 + WPN_DGR_13",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 44,
+    "id": "WPN_SPC_44",
+    "category": "특수/코어병기",
+    "tier": "T4",
+    "name_kr": "프리즘 셰이버",
+    "concept_kr": "기하학 절단기",
+    "pixel_spec_kr": "단일 캔버스·삼각/마름모 면 분할·직선·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_43 + WPN_SWD_03",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 45,
+    "id": "WPN_SPC_45",
+    "category": "특수/코어병기",
+    "tier": "T5",
+    "name_kr": "코어 해머",
+    "concept_kr": "코어 결합 충격기",
+    "pixel_spec_kr": "단일 캔버스·중앙 코어+좌우 질량 블록·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_44 + WPN_BLT_24",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 46,
+    "id": "WPN_SPC_46",
+    "category": "특수/코어병기",
+    "tier": "T6",
+    "name_kr": "아크 낫",
+    "concept_kr": "곡선 낫형 병기",
+    "pixel_spec_kr": "단일 캔버스·긴 자루·초승달/곡선 날·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_45 + WPN_PLM_34",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 47,
+    "id": "WPN_SPC_47",
+    "category": "특수/코어병기",
+    "tier": "T7",
+    "name_kr": "오비탈 글레이브",
+    "concept_kr": "궤도 링 폴암",
+    "pixel_spec_kr": "단일 캔버스·자루 끝 링+부유 파편·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_46 + WPN_SPC_44",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 48,
+    "id": "WPN_SPC_48",
+    "category": "특수/코어병기",
+    "tier": "T8",
+    "name_kr": "퀀텀 크레센트",
+    "concept_kr": "초승달 코어 무기",
+    "pixel_spec_kr": "단일 캔버스·두꺼운 곡선 바디·밝은 엣지·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_47 + WPN_SWD_07",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 49,
+    "id": "WPN_SPC_49",
+    "category": "특수/코어병기",
+    "tier": "T9",
+    "name_kr": "에테르 시어",
+    "concept_kr": "대칭 가위/절단 병기",
+    "pixel_spec_kr": "단일 캔버스·교차 날·기하학 중심축·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_48 + WPN_PLM_38",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  },
+  {
+    "no": 50,
+    "id": "WPN_SPC_50",
+    "category": "특수/코어병기",
+    "tier": "T10",
+    "name_kr": "퓨전 아포칼립스",
+    "concept_kr": "최종 코어 병기",
+    "pixel_spec_kr": "단일 캔버스·복합 대칭 실루엣·고대비 흑백·45도 대각선 정렬(우상단 방향)",
+    "recipe_hint": "WPN_SPC_49 + WPN_SWD_09",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ],
+      "orientation": "diagonal_45deg_top_right"
+    }
+  }
+]

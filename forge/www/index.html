@@ -28,7 +28,9 @@ main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.row:first-of-type{border-top:0}
 .ico{width:54px;height:54px;border-radius:16px;background:#f2f2f6;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:none}
 .ico img{width:40px;height:40px;image-rendering:pixelated}
-.g0{border-color:#b9b9c4}.g1{border-color:#6a9cf0;background:#eaf1ff}.g2{border-color:#d86ad0;background:#fbeafa}.g3{border-color:#e8b020;background:#fff5d8}
+.ico.w{width:72px;height:72px;border-radius:18px;background:#eef1f6;border:2px solid #d7dbe6}.ico.w img{width:64px;height:64px}
+.rs{width:28px!important;height:28px!important;image-rendering:pixelated}.op{color:var(--sub);font-weight:800}img.ts{width:22px;height:22px;image-rendering:pixelated}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chip{flex:none;padding:6px 13px;border-radius:16px;background:#f0f0f5;font-size:13px;font-weight:700;color:var(--sub)}.chip.on{background:var(--pu);color:#fff}
 .grow{flex:1;min-width:0}.nm{font-weight:800;font-size:16px}.ds{font-size:12.5px;color:var(--sub);margin-top:2px}
 .tag{display:inline-block;font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .t0{background:#9b9ba8}.t1{background:#3d78e0}.t2{background:#d044c0}.t3{background:#d9a000}
@@ -45,7 +47,7 @@ nav{position:absolute;left:14px;right:14px;bottom:calc(16px + var(--sb,0px));hei
 .tab.on{background:var(--pu2);color:var(--pu)}
 .mid{width:62px;height:62px;border-radius:50%;background:var(--pu);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-28px;box-shadow:0 8px 18px #6b528766;border:4px solid #fff}
 .mid.on{outline:3px solid var(--pu2)}.mid svg{width:28px;height:28px}
-.big{display:flex;align-items:center;gap:16px}.big .ico{width:84px;height:84px;border-radius:22px}.big .ico img{width:64px;height:64px}
+.big{display:flex;align-items:center;gap:16px}.big .ico.w{width:96px;height:96px;border-radius:24px}.big .ico.w img{width:64px;height:64px}
 .atk{font-size:34px;font-weight:800;letter-spacing:-1px}
 .empty{text-align:center;color:var(--sub);padding:34px 0;font-size:14px}
 #toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#1d1d2bdd;color:#fff;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;display:flex;gap:6px;align-items:center}
@@ -123,17 +125,12 @@ const ICON={
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 const svg=n=>`<svg class="ic" viewBox="0 0 24 24">${ICON[n]}</svg>`;
-const GN=['일반','희귀','영웅','전설'];
+const CATS=['검','단검','둔기','창','특수'];
 const MAT={wood:{n:'나무',s:['log','wood']},hide:{n:'가죽',s:['hide','wood']},ore:{n:'철광석',s:['rock','steel']},crystal:{n:'수정',s:['gem','cyan']},stardust:{n:'별가루',s:['star','gold']}};
-const WP=[
- {id:'w1',n:'나무 검',g:0,atk:5,s:['sword','wood'],need:{wood:3}},
- {id:'w2',n:'사냥꾼의 활',g:0,atk:9,s:['bow','wood'],need:{wood:4,hide:3}},
- {id:'w3',n:'철 검',g:1,atk:14,s:['sword','steel'],need:{ore:4,wood:2},gold:50},
- {id:'w4',n:'마법 지팡이',g:1,atk:18,s:['staff','pur'],need:{wood:3,crystal:3},gold:80},
- {id:'w5',n:'강철 대검',g:2,atk:32,s:['big','blue'],need:{ore:10,hide:4},gold:200},
- {id:'w6',n:'수정 장궁',g:2,atk:40,s:['bow','cyan'],need:{crystal:8,wood:6,hide:4},gold:300},
- {id:'w7',n:'별빛 지팡이',g:3,atk:70,s:['staff','gold'],need:{crystal:8,stardust:5,wood:5},gold:600},
- {id:'w8',n:'별의 검',g:3,atk:95,s:['big','gold'],need:{ore:12,crystal:10,stardust:8},gold:1000}];
+const WP=[{"id":"WPN_SWD_01","n":"녹슨 철검","c":0,"t":1,"f":"wpn_swd_01_rusted_iron_sword","r":null,"d":"기본 단조 검"},{"id":"WPN_SWD_02","n":"단조 롱소드","c":0,"t":2,"f":"wpn_swd_02_forged_longsword","r":["WPN_SWD_01","WPN_SWD_01"],"d":"균형 잡힌 직검"},{"id":"WPN_SWD_03","n":"카타나","c":0,"t":3,"f":"wpn_swd_03_katana","r":["WPN_SWD_02","WPN_DGR_12"],"d":"곡선 외날 검"},{"id":"WPN_SWD_04","n":"세이버","c":0,"t":4,"f":"wpn_swd_04_saber","r":["WPN_SWD_03","WPN_SWD_02"],"d":"기병용 곡검"},{"id":"WPN_SWD_05","n":"바스타드 소드","c":0,"t":5,"f":"wpn_swd_05_bastard_sword","r":["WPN_SWD_04","WPN_BLT_23"],"d":"중형 양손검"},{"id":"WPN_SWD_06","n":"레이피어","c":0,"t":6,"f":"wpn_swd_06_rapier","r":["WPN_SWD_04","WPN_DGR_15"],"d":"세밀한 찌르기 검"},{"id":"WPN_SWD_07","n":"그레이트 소드","c":0,"t":7,"f":"wpn_swd_07_greatsword","r":["WPN_SWD_05","WPN_SWD_05"],"d":"대형 대검"},{"id":"WPN_SWD_08","n":"모노크롬 블레이드","c":0,"t":8,"f":"wpn_swd_08_monochrome_blade","r":["WPN_SWD_07","WPN_SPC_44"],"d":"고대 흑백 검"},{"id":"WPN_SWD_09","n":"이클립스 소드","c":0,"t":9,"f":"wpn_swd_09_eclipse_sword","r":["WPN_SWD_08","WPN_SWD_07"],"d":"일식 대검"},{"id":"WPN_SWD_10","n":"제니스 소버린","c":0,"t":10,"f":"wpn_swd_10_zenith_sovereign","r":["WPN_SWD_09","WPN_SPC_50"],"d":"최종 합성 검"},{"id":"WPN_DGR_11","n":"주머니 단검","c":1,"t":1,"f":"wpn_dgr_11_pocket_dagger","r":null,"d":"소형 기본 단검"},{"id":"WPN_DGR_12","n":"스틸레토","c":1,"t":2,"f":"wpn_dgr_12_stiletto","r":["WPN_DGR_11","WPN_DGR_11"],"d":"가늘고 날카로운 단검"},{"id":"WPN_DGR_13","n":"쿠나이","c":1,"t":3,"f":"wpn_dgr_13_kunai","r":["WPN_DGR_12","WPN_DGR_11"],"d":"투척용 단검"},{"id":"WPN_DGR_14","n":"쿠크리","c":1,"t":4,"f":"wpn_dgr_14_kukri","r":["WPN_DGR_13","WPN_SWD_02"],"d":"안쪽으로 굽은 날"},{"id":"WPN_DGR_15","n":"쌍날 단검","c":1,"t":5,"f":"wpn_dgr_15_twin_edge_dagger","r":["WPN_DGR_14","WPN_DGR_12"],"d":"비대칭 이중 엣지 단검"},{"id":"WPN_DGR_16","n":"섀도우 크라이스","c":1,"t":6,"f":"wpn_dgr_16_shadow_kris","r":["WPN_DGR_15","WPN_DGR_13"],"d":"물결무늬 단검"},{"id":"WPN_DGR_17","n":"차크람 엣지","c":1,"t":7,"f":"wpn_dgr_17_chakram_edge","r":["WPN_DGR_16","WPN_SPC_43"],"d":"원형 투척 칼날"},{"id":"WPN_DGR_18","n":"팬텀 나이프","c":1,"t":8,"f":"wpn_dgr_18_phantom_knife","r":["WPN_DGR_17","WPN_DGR_16"],"d":"잔상형 단검"},{"id":"WPN_DGR_19","n":"보이드 팽","c":1,"t":9,"f":"wpn_dgr_19_void_fang","r":["WPN_DGR_18","WPN_SWD_08"],"d":"심연 송곳니 단검"},{"id":"WPN_DGR_20","n":"아스트랄 엣지","c":1,"t":10,"f":"wpn_dgr_20_astral_edge","r":["WPN_DGR_19","WPN_SPC_50"],"d":"최종 합성 단검"},{"id":"WPN_BLT_21","n":"목봉 클럽","c":2,"t":1,"f":"wpn_blt_21_wooden_club","r":null,"d":"기본 둔기"},{"id":"WPN_BLT_22","n":"철제 메이스","c":2,"t":2,"f":"wpn_blt_22_iron_mace","r":["WPN_BLT_21","WPN_BLT_21"],"d":"금속 타격 둔기"},{"id":"WPN_BLT_23","n":"대장간 해머","c":2,"t":3,"f":"wpn_blt_23_smithy_hammer","r":["WPN_BLT_22","WPN_DGR_11"],"d":"작업용 망치"},{"id":"WPN_BLT_24","n":"플레일","c":2,"t":4,"f":"wpn_blt_24_flail","r":["WPN_BLT_23","WPN_BLT_22"],"d":"사슬 연결 철퇴"},{"id":"WPN_BLT_25","n":"워해머","c":2,"t":5,"f":"wpn_blt_25_warhammer","r":["WPN_BLT_24","WPN_SWD_03"],"d":"전투용 중형 해머"},{"id":"WPN_BLT_26","n":"모닝스타","c":2,"t":6,"f":"wpn_blt_26_morning_star","r":["WPN_BLT_25","WPN_BLT_23"],"d":"돌기형 철퇴"},{"id":"WPN_BLT_27","n":"스매셔 메이스","c":2,"t":7,"f":"wpn_blt_27_smasher_mace","r":["WPN_BLT_26","WPN_SWD_06"],"d":"초대형 분쇄 둔기"},{"id":"WPN_BLT_28","n":"아이언 앤빌 해머","c":2,"t":8,"f":"wpn_blt_28_iron_anvil_hammer","r":["WPN_BLT_27","WPN_SPC_45"],"d":"모루 형태 해머"},{"id":"WPN_BLT_29","n":"그래비티 몰","c":2,"t":9,"f":"wpn_blt_29_gravity_maul","r":["WPN_BLT_28","WPN_BLT_27"],"d":"중력 코어 망치"},{"id":"WPN_BLT_30","n":"오메가 임팩트","c":2,"t":10,"f":"wpn_blt_30_omega_impact","r":["WPN_BLT_29","WPN_SPC_50"],"d":"최종 합성 해머"},{"id":"WPN_PLM_31","n":"나무 창","c":3,"t":1,"f":"wpn_plm_31_wooden_spear","r":null,"d":"기본 장창"},{"id":"WPN_PLM_32","n":"철창","c":3,"t":2,"f":"wpn_plm_32_iron_spear","r":["WPN_PLM_31","WPN_PLM_31"],"d":"금속 촉 창"},{"id":"WPN_PLM_33","n":"스피어","c":3,"t":3,"f":"wpn_plm_33_spear","r":["WPN_PLM_32","WPN_DGR_12"],"d":"균형형 전투창"},{"id":"WPN_PLM_34","n":"할버드","c":3,"t":4,"f":"wpn_plm_34_halberd","r":["WPN_PLM_33","WPN_BLT_23"],"d":"도끼날 결합 폴암"},{"id":"WPN_PLM_35","n":"글레이브","c":3,"t":5,"f":"wpn_plm_35_glaive","r":["WPN_PLM_34","WPN_SWD_03"],"d":"외날 장도형 폴암"},{"id":"WPN_PLM_36","n":"파르티잔","c":3,"t":6,"f":"wpn_plm_36_partisan","r":["WPN_PLM_35","WPN_PLM_33"],"d":"측면 날개형 창"},{"id":"WPN_PLM_37","n":"랜스","c":3,"t":7,"f":"wpn_plm_37_lance","r":["WPN_PLM_36","WPN_BLT_25"],"d":"돌격용 중장창"},{"id":"WPN_PLM_38","n":"트라이던트","c":3,"t":8,"f":"wpn_plm_38_trident","r":["WPN_PLM_37","WPN_SPC_46"],"d":"삼지창"},{"id":"WPN_PLM_39","n":"발키리 랜스","c":3,"t":9,"f":"wpn_plm_39_valkyrie_lance","r":["WPN_PLM_38","WPN_SWD_08"],"d":"날개 문양 창"},{"id":"WPN_PLM_40","n":"세레스티얼 스피어","c":3,"t":10,"f":"wpn_plm_40_celestial_spear","r":["WPN_PLM_39","WPN_SPC_50"],"d":"최종 합성 폴암"},{"id":"WPN_SPC_41","n":"합성 코어 스톤","c":4,"t":1,"f":"wpn_spc_41_synthesis_core_stone","r":null,"d":"기본 코어 재료"},{"id":"WPN_SPC_42","n":"기어 엣지","c":4,"t":2,"f":"wpn_spc_42_gear_edge","r":["WPN_SPC_41","WPN_DGR_11"],"d":"톱니 결합 무기"},{"id":"WPN_SPC_43","n":"링 블레이드","c":4,"t":3,"f":"wpn_spc_43_ring_blade","r":["WPN_SPC_42","WPN_DGR_13"],"d":"고리형 특수 무기"},{"id":"WPN_SPC_44","n":"프리즘 셰이버","c":4,"t":4,"f":"wpn_spc_44_prism_shaver","r":["WPN_SPC_43","WPN_SWD_03"],"d":"기하학 절단기"},{"id":"WPN_SPC_45","n":"코어 해머","c":4,"t":5,"f":"wpn_spc_45_core_hammer","r":["WPN_SPC_44","WPN_BLT_24"],"d":"코어 결합 충격기"},{"id":"WPN_SPC_46","n":"아크 낫","c":4,"t":6,"f":"wpn_spc_46_arc_scythe","r":["WPN_SPC_45","WPN_PLM_34"],"d":"곡선 낫형 병기"},{"id":"WPN_SPC_47","n":"오비탈 글레이브","c":4,"t":7,"f":"wpn_spc_47_orbital_glaive","r":["WPN_SPC_46","WPN_SPC_44"],"d":"궤도 링 폴암"},{"id":"WPN_SPC_48","n":"퀀텀 크레센트","c":4,"t":8,"f":"wpn_spc_48_quantum_crescent","r":["WPN_SPC_47","WPN_SWD_07"],"d":"초승달 코어 무기"},{"id":"WPN_SPC_49","n":"에테르 시어","c":4,"t":9,"f":"wpn_spc_49_aether_shear","r":["WPN_SPC_48","WPN_PLM_38"],"d":"대칭 가위/절단 병기"},{"id":"WPN_SPC_50","n":"퓨전 아포칼립스","c":4,"t":10,"f":"wpn_spc_50_fusion_apocalypse","r":["WPN_SPC_49","WPN_SWD_09"],"d":"최종 코어 병기"}];
+const W={};WP.forEach(w=>{W[w.id]=w;w.atk=Math.round(4*Math.pow(1.75,w.t-1));w.gold=5*w.t*w.t});
+// T1(레시피 없음)은 재료로 제작
+const MK={WPN_SWD_01:{ore:3,wood:1},WPN_DGR_11:{ore:2},WPN_BLT_21:{wood:4},WPN_PLM_31:{wood:3,hide:1},WPN_SPC_41:{crystal:3,ore:1}};
 const ZN=[
  {n:'속삭이는 숲',t:3,d:[['wood',2,4],['hide',0,2]],gold:[5,12]},
  {n:'버려진 광산',t:5,d:[['ore',2,4],['crystal',0,1]],gold:[10,25]},
@@ -141,38 +138,57 @@ const ZN=[
  {n:'별빛 폐허',t:12,d:[['stardust',1,2],['crystal',1,3]],gold:[40,100]}];
 const GOLD=spr('coin','gold');
 const im=(s,c='')=>`<img class="${c}" src="${spr(s[0],s[1])}">`;
-const W=id=>WP.find(w=>w.id===id);
-const def={gold:100,mat:{},inv:[],eq:null,exp:null,auto:false};
-let S=Object.assign({},def,JSON.parse(localStorage.gamsung||'{}'));
-let tab='home',seg='craft';
+const wi=(w,c='')=>`<img class="${c}" src="weapons/${w.f}.png">`;
+const tg=w=>`<span class="tag" style="background:hsl(268 34% ${Math.round(76-w.t*5.6)}%)">T${w.t}</span>`;
+const def={gold:100,mat:{},inv:{},eq:null,exp:null,auto:false};
+let S;
+try{const o=JSON.parse(localStorage.gamsung||'{}');S=Object.assign({},def,{gold:o.gold!=null?o.gold:100,mat:o.mat||{}},JSON.parse(localStorage.swordos||'{}'))}catch(e){S=Object.assign({},def)}
+if(Array.isArray(S.inv))S.inv={};
+let tab='home',seg='craft',cat=-1;
 const $=id=>document.getElementById(id);
-const save=()=>localStorage.gamsung=JSON.stringify(S);
+const save=()=>localStorage.swordos=JSON.stringify(S);
 const have=k=>S.mat[k]||0;
+const own=id=>S.inv[id]||0;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
-const eqW=()=>S.eq!=null&&S.inv[S.eq]?W(S.inv[S.eq]):null;
+const eqW=()=>S.eq&&own(S.eq)?W[S.eq]:null;
 function pills(){
  $('pills').innerHTML=`<div class="pill"><img src="${GOLD}">${S.gold.toLocaleString()}</div>`+
   Object.keys(MAT).map(k=>`<div class="pill">${im(MAT[k].s)}${have(k)}</div>`).join('');}
 function nav(){
  const t=(k,l,i)=>`<div class="tab ${tab===k?'on':''}" data-k="${k}">${svg(i)}${l}</div>`;
  $('nav').innerHTML=t('home','홈','home')+t('adv','모험','map')+`<div class="mid ${tab==='craft'?'on':''}" data-k="craft">${svg('hammer')}</div>`+t('enh','강화','up')+t('pot','잠재능력','gem');}
+function can(w){
+ if(w.r){const[a,b]=w.r;return S.gold>=w.gold&&(a===b?own(a)>=2:own(a)>=1&&own(b)>=1)}
+ const m=MK[w.id];return S.gold>=w.gold&&Object.entries(m).every(([k,v])=>have(k)>=v)}
+function recipe(w){
+ const gd=`<span class="n ${S.gold>=w.gold?'':'no'}"><img src="${GOLD}">${w.gold}</span>`;
+ if(w.r){const[a,b]=w.r;const need=a===b?2:1;const c=id=>`<span class="n ${own(id)>=need?'':'no'}">${wi(W[id],'rs')}${own(id)}/${need}</span>`;
+  return `<div class="need">${c(a)}<span class="op">+</span>${c(b)}${gd}</div>`}
+ return `<div class="need">${Object.entries(MK[w.id]).map(([k,v])=>`<span class="n ${have(k)>=v?'':'no'}">${im(MAT[k].s)}${have(k)}/${v}</span>`).join('')}${gd}</div>`}
 function view(){
  pills();nav();let h='';
  if(tab==='home'){const w=eqW();
-  h=`<div class="card">${w?`<div class="big"><div class="ico g${w.g}">${im(w.s)}</div><div><div class="nm" style="font-size:20px">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">장착 중인 무기</div><div class="atk">${w.atk}<span style="font-size:14px;color:var(--sub);font-weight:700"> 공격력</span></div></div></div>`
+  h=`<div class="card">${w?`<div class="big"><div class="ico w">${wi(w)}</div><div><div class="nm" style="font-size:20px">${w.n}${tg(w)}</div><div class="ds">${CATS[w.c]}류 · ${w.d}</div><div class="atk">${w.atk}<span style="font-size:14px;color:var(--sub);font-weight:700"> 공격력</span></div></div></div>`
   :`<div class="empty" style="padding:14px 0">장착한 무기가 없어요<br>모험에서 재료를 모아 합성해 보세요</div>`}</div>`;}
  else if(tab==='adv'){
   h=`<div class="panel"><div class="row" style="border:0;padding-top:0"><div class="grow"><div class="ttl">모험</div><div class="sub" style="margin:0">재료와 골드를 얻어요</div></div><div class="ds" style="margin-right:6px">자동 반복</div><div class="sw ${S.auto?'on':''}" id="auto"><i></i></div></div>`+
   ZN.map((z,i)=>`<div class="row"><div class="grow"><div class="nm">${z.n}</div><div class="need">${z.d.map(d=>`<span class="n">${im(MAT[d[0]].s)}${MAT[d[0]].n}</span>`).join('')}<span class="n"><img src="${GOLD}">골드</span></div><div class="bar"><i id="b${i}"></i></div></div><button class="btn" data-z="${i}" id="z${i}">${S.exp&&S.exp.z===i?'진행 중':z.t+'초 탐험'}</button></div>`).join('')+`</div>`;}
  else if(tab==='craft'){
-  h=`<div class="panel"><div class="seg"><div data-s="craft" class="${seg==='craft'?'on':''}">제작</div><div data-s="inv" class="${seg==='inv'?'on':''}">보관함 ${S.inv.length}</div></div>`;
-  if(seg==='craft')h+=WP.map(w=>{const ok=Object.entries(w.need).every(([k,v])=>have(k)>=v)&&S.gold>=(w.gold||0);
-   return `<div class="row"><div class="ico g${w.g}">${im(w.s)}</div><div class="grow"><div class="nm">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">공격력 ${w.atk}</div><div class="need">${Object.entries(w.need).map(([k,v])=>`<span class="n ${have(k)>=v?'':'no'}">${im(MAT[k].s)}${have(k)}/${v}</span>`).join('')}${w.gold?`<span class="n ${S.gold>=w.gold?'':'no'}"><img src="${GOLD}">${w.gold}</span>`:''}</div></div><button class="btn" data-c="${w.id}" ${ok?'':'disabled'}>제작</button></div>`}).join('');
-  else h+=S.inv.length?S.inv.map((id,i)=>{const w=W(id);return `<div class="row"><div class="ico g${w.g}">${im(w.s)}</div><div class="grow"><div class="nm">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">공격력 ${w.atk}</div></div><button class="btn ${S.eq===i?'ghost':''}" data-e="${i}">${S.eq===i?'장착 중':'장착'}</button></div>`}).join(''):`<div class="empty">보관함이 비었어요</div>`;
+  const ownedN=Object.values(S.inv).reduce((a,b)=>a+b,0);
+  h=`<div class="panel"><div class="seg"><div data-s="craft" class="${seg==='craft'?'on':''}">합성</div><div data-s="inv" class="${seg==='inv'?'on':''}">보관함 ${ownedN}</div></div>`;
+  if(seg==='craft'){
+   h+=`<div class="chips">`+['전체',...CATS,'가능'].map((n,i)=>{const v=i===0?-1:i===6?9:i-1;return `<div class="chip ${cat===v?'on':''}" data-cat="${v}">${n}</div>`}).join('')+`</div>`;
+   const list=WP.filter(w=>cat===-1||(cat===9?can(w):w.c===cat));
+   h+=list.length?list.map(w=>`<div class="row"><div class="ico w">${wi(w)}</div><div class="grow"><div class="nm">${w.n}${tg(w)}</div><div class="ds">${CATS[w.c]}류 · 공격력 ${w.atk} · 보유 ${own(w.id)}</div>${recipe(w)}</div><button class="btn" data-c="${w.id}" ${can(w)?'':'disabled'}>${w.r?'합성':'제작'}</button></div>`).join(''):`<div class="empty">조건에 맞는 무기가 없어요</div>`;
+  }else{
+   const l=WP.filter(w=>own(w.id)>0).sort((a,b)=>b.t-a.t||a.c-b.c);
+   h+=l.length?l.map(w=>`<div class="row"><div class="ico w">${wi(w)}</div><div class="grow"><div class="nm">${w.n}${tg(w)}</div><div class="ds">${CATS[w.c]}류 · 공격력 ${w.atk} · ${own(w.id)}개</div></div><button class="btn ${S.eq===w.id?'ghost':''}" data-e="${w.id}">${S.eq===w.id?'장착 중':'장착'}</button></div>`).join(''):`<div class="empty">보관함이 비었어요</div>`;
+  }
   h+='</div>';}
  else h=`<div class="panel"><div class="ttl">${tab==='enh'?'강화':'잠재능력'}</div><div class="sub">${tab==='enh'?'무기를 강화해 능력치를 올려요':'펜던트로 잠재능력을 개방해요'}</div><div class="empty">준비 중입니다<br>다음 업데이트에서 만나요</div></div>`;
- $('view').innerHTML=h;tick();}
+ const old=$('view').firstElementChild,keep=old?old.scrollTop:0,same=view.last===tab+seg;
+ $('view').innerHTML=h;if(same&&$('view').firstElementChild)$('view').firstElementChild.scrollTop=keep;view.last=tab+seg;tick();}
 function tick(){
  const e=S.exp;
  ZN.forEach((z,i)=>{const b=$('b'+i);if(b)b.style.width=(e&&e.z===i?Math.min(100,(1-(e.end-Date.now())/(z.t*1000))*100):0)+'%'});
@@ -183,15 +199,20 @@ function finish(){
  z.d.forEach(d=>{const n=rnd(d[1],d[2]);if(n){S.mat[d[0]]=have(d[0])+n;t+=` ${im(MAT[d[0]].s)}+${n}`}});
  const zi=S.exp.z;S.exp=S.auto?{z:zi,end:Date.now()+ZN[zi].t*1000}:null;
  toast(t);save();view();}
+function add(id){S.inv[id]=own(id)+1;const w=W[id],e=eqW();if(!e||w.atk>e.atk)S.eq=id}
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let c;
  if(c=q('[data-k]')){tab=c.dataset.k;view()}
- else if(q('#gear')){if(confirm('데이터를 모두 초기화할까요?')){localStorage.removeItem('gamsung');S=Object.assign({},def,{mat:{},inv:[]});view()}}
+ else if(q('#gear')){if(confirm('데이터를 모두 초기화할까요?')){localStorage.removeItem('gamsung');localStorage.removeItem('swordos');S=Object.assign({},def,{mat:{},inv:{}});view()}}
  else if(c=q('[data-z]')){const z=+c.dataset.z;if(!S.exp){S.exp={z,end:Date.now()+ZN[z].t*1000};save();view()}else toast('이미 탐험 중이에요')}
  else if(q('#auto')){S.auto=!S.auto;save();view()}
  else if(c=q('[data-s]')){seg=c.dataset.s;view()}
- else if(c=q('[data-c]')){const w=W(c.dataset.c);Object.entries(w.need).forEach(([k,v])=>S.mat[k]-=v);S.gold-=w.gold||0;S.inv.push(w.id);if(S.eq==null)S.eq=S.inv.length-1;toast(`${im(w.s)}${w.n} 제작 완료!`);save();view()}
- else if(c=q('[data-e]')){S.eq=+c.dataset.e;save();view()}
+ else if(c=q('[data-cat]')){cat=+c.dataset.cat;view()}
+ else if(c=q('[data-c]')){const w=W[c.dataset.c];if(!can(w))return;
+  S.gold-=w.gold;
+  if(w.r){const[a,b]=w.r;S.inv[a]-=1;S.inv[b]-=1}else Object.entries(MK[w.id]).forEach(([k,v])=>S.mat[k]-=v);
+  add(w.id);toast(`${wi(w,'ts')}${w.n} ${w.r?'합성':'제작'} 완료!`);save();view()}
+ else if(c=q('[data-e]')){S.eq=c.dataset.e;save();view()}
 });
 $('gear').innerHTML=svg('gear');
 setInterval(tick,200);view();
