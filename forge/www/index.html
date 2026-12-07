@@ -12,13 +12,15 @@
 :root{--pu:#6b5287;--pu2:#ece6f4;--tx:#1d1d2b;--sub:#8b8b99;--ln:#e6e6ec;--st:0px;--sb:0px;--nh:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#e9eef3;font-family:Paperlogy,sans-serif;color:var(--tx);font-weight:500}
-#app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:#f3f6f9 url(bg.png) center top/cover no-repeat;padding-top:var(--st)}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:#fff url(city.png) center bottom/100% auto no-repeat;padding-top:var(--st)}
 svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #top{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
 .logo{font-size:28px;font-weight:800;letter-spacing:-1px;flex:1}.logo span{color:var(--pu)}
 .rb{width:42px;height:42px;border-radius:50%;background:#fffd;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0001;flex:none}
 .gp{display:flex;align-items:center;gap:5px;background:#fffd;border:1px solid var(--ln);border-radius:21px;height:42px;padding:0 14px 0 9px;font-weight:800;font-size:15px}.gp img{width:22px;height:22px;image-rendering:pixelated}
 #view{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px calc(var(--nh) + var(--sb) + 12px);min-height:0}
+.hero{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 0 14px}.sword{max-height:100%;max-width:88%;object-fit:contain;mix-blend-mode:multiply}
+#view.adv{justify-content:stretch}
 .card{background:#fffe;backdrop-filter:blur(6px);border-radius:26px;border:1px solid #fff;box-shadow:0 6px 24px #3a4a6a1a;padding:18px 20px}
 .panel{background:rgba(255,255,255,.95);border-radius:26px;border:1px solid #fff;box-shadow:0 6px 24px #3a4a6a22;padding:16px;overflow-y:auto;max-height:100%}
 .ttl{font-size:20px;font-weight:800;margin:0 0 4px}.sub{font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.5}
@@ -37,9 +39,9 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;str
 #nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nh) + var(--sb));padding-bottom:var(--sb);background:#fff;border-top:1px solid var(--ln);display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:#8a8a9c;position:relative}
 .tab.on{color:var(--pu)}.tab.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--pu);border-radius:0 0 3px 3px}
-#win{position:absolute;inset:0;background:#f6f7fb;display:none;flex-direction:column;padding-top:var(--st);z-index:5}#win.on{display:flex}
+#win{position:absolute;left:0;right:0;top:0;bottom:calc(var(--nh) + var(--sb));background:#f6f7fb;display:none;flex-direction:column;padding-top:var(--st);z-index:5}#win.on{display:flex}
 .wh{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:#fff;border-bottom:1px solid var(--ln)}
-.wb{flex:1;overflow-y:auto;padding:14px 16px calc(24px + var(--sb))}
+.wb{flex:1;overflow-y:auto;padding:14px 16px 24px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#fff;border-radius:18px;padding:14px 6px;text-align:center;border:1px solid var(--ln)}.tile .mi{width:48px;height:48px;image-rendering:pixelated}.tile.dim{opacity:.45}
 .slots{display:flex;gap:8px;margin-top:8px}.slot{width:44px;height:44px;border-radius:12px;background:#f0f0f5;border:2px dashed #d0d0da;display:flex;align-items:center;justify-content:center;color:#b0b0bf}
 .empty{text-align:center;color:var(--sub);padding:34px 0;font-size:14px;line-height:1.6}
@@ -47,16 +49,18 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .sw{width:46px;height:28px;border-radius:14px;background:#d6d6de;position:relative;flex:none}.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--pu)}.sw.on i{left:21px}
 #toast{position:absolute;left:50%;top:calc(var(--st) + 76px);transform:translateX(-50%);background:#1d1d2bdd;color:#fff;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;z-index:9}
 #toast.on{opacity:1}
-.bt{display:flex;flex-direction:column}.arena{position:relative;height:210px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#eef1f8,#f8f9fc);border-radius:20px;margin:4px 0 10px;overflow:hidden}
+.panel.bt{flex:1;min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden}.arena{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 85%,#dfe5f2,#f4f6fb 70%);border-radius:20px;margin:6px 0 10px;overflow:hidden}
+.arena::after{content:"";position:absolute;left:18%;right:18%;bottom:14%;height:18px;border-radius:50%;background:#2a2a4a18}
 .px{image-rendering:pixelated}.mon{transition:transform .1s}.mon.hit{animation:hit .25s}
 @keyframes hit{0%{transform:translateX(0)}30%{transform:translateX(8px) scale(.94)}60%{transform:translateX(-6px)}100%{transform:none}}
 #fx{position:absolute;inset:0;pointer-events:none}.pop{position:absolute;top:40%;font-weight:800;font-size:20px;animation:up .7s forwards;text-shadow:0 0 3px #fff,0 0 3px #fff}.pop.dm{color:#c03a3a}.pop.dp{color:#3a5ac0;top:78%}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
 .hl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:3px}
 .bar{height:10px;background:#ececf2;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .3s}.bar.red i{background:#d65a5a}.bar.grn i{background:#4fa36b}
-.you{display:flex;align-items:center;gap:12px;margin-top:12px}.wp{width:64px;height:64px;flex:none;background:#eef1f6;border-radius:16px;display:flex;align-items:center;justify-content:center}.wp img{width:56px;height:56px;image-rendering:pixelated}
+.you{display:flex;align-items:center;gap:12px;margin-top:12px}.wp{position:absolute;left:12px;bottom:12px;width:96px;height:96px;background:#fffc;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #3a4a6a22;z-index:2}.wp img{width:64px;height:64px;image-rendering:pixelated}
+.eh{position:absolute;left:14px;right:14px;top:12px;z-index:2}.mon{position:relative;z-index:1}
 .wp.swing{animation:sw .3s}.wp.hurt{animation:hurt .3s}
-@keyframes sw{40%{transform:translate(10px,-10px) rotate(25deg)}100%{transform:none}}@keyframes hurt{30%{transform:translateX(-5px)}60%{transform:translateX(4px)}100%{transform:none}}
+@keyframes sw{40%{transform:translate(70px,-60px) rotate(30deg)}100%{transform:none}}@keyframes hurt{30%{transform:translateX(-5px)}60%{transform:translateX(4px)}100%{transform:none}}
 .blog{margin-top:12px;font-size:13.5px;font-weight:700;min-height:20px;text-align:center}
 </style>
 </head>
@@ -165,7 +169,7 @@ if(!S.starter&&!Object.values(S.inv).some(v=>v>0)){S.starter=true;add('WPN_SWD_0
 function renderTop(){
  $('top').innerHTML=`<div class="logo">SWORD<span>OS</span></div><div class="gp"><img src="${GOLD}">${S.gold.toLocaleString()}</div><div class="rb" data-win="inv">${svg('bag')}</div><div class="rb" id="gear">${svg('gear')}</div>`;}
 function nav(){
- const t=(k,l,i,isw)=>`<div class="tab ${!isw&&tab===k?'on':''}" ${isw?`data-win="${k}"`:`data-k="${k}"`}>${svg(i)}<span>${l}</span></div>`;
+ const t=(k,l,i,isw)=>`<div class="tab ${isw?(win===k?'on':''):(!win&&tab===k?'on':'')}" ${isw?`data-win="${k}"`:`data-k="${k}"`}>${svg(i)}<span>${l}</span></div>`;
  $('nav').innerHTML=t('home','홈','home')+t('adv','모험','sword')+t('craft','제작소','hammer',1)+t('enh','강화','up',1)+t('pot','잠재능력','gem',1);}
 // ---------- 제작 공통 ----------
 function can(w){
@@ -181,24 +185,23 @@ function recipe(w){
 function view(){
  renderTop();nav();let h='';
  if(tab==='home'){const w=eqW();
-  h=`<div class="card">${w?`<div class="big"><div class="ico w">${wi(w)}</div><div><div class="nm" style="font-size:20px">${w.n}${tg(w.t)}</div><div class="ds">${CATS[w.c]}류 · ${w.d}</div><div class="atk">${w.atk}<span style="font-size:14px;color:var(--sub);font-weight:700"> 공격력</span></div></div></div>`
+  h=`<div class="hero"><img class="sword" src="sword.png"></div><div class="card">${w?`<div class="big"><div class="ico w">${wi(w)}</div><div><div class="nm" style="font-size:20px">${w.n}${tg(w.t)}</div><div class="ds">${CATS[w.c]}류 · ${w.d}</div><div class="atk">${w.atk}<span style="font-size:14px;color:var(--sub);font-weight:700"> 공격력</span></div></div></div>`
   :`<div class="empty" style="padding:14px 0">장착한 무기가 없어요</div>`}<div class="ds" style="margin-top:10px">진행도 ${S.stage>=30&&S.cleared?'1-30 클리어':'1-'+S.stage}</div></div>`;}
  else h=advHTML();
- $('view').innerHTML=h;
+ $('view').className=tab;$('view').innerHTML=h;
  if(tab==='adv'){if(!F)newFight();else battleUpdate(true)}
  winRender();}
 // ---------- 모험 (전투) ----------
 const mhpf=n=>Math.round(30*Math.pow(1.2,n-1)*(n%10===0?2.5:1));
 const matk=n=>Math.round(2*Math.pow(1.12,n-1)*(n%10===0?1.5:1));
 const php=w=>Math.round(80*Math.pow(1.45,w.t-1));
-function monImg(m){return `<img class="px" style="width:${m.s*(m.s===64?3:2)}px;height:${m.s*(m.s===64?3:2)}px" src="monsters/${m.f}.png">`}
+function monImg(m){const a=$('arena');const sc=Math.max(2,Math.round(Math.min((a?a.clientWidth:300)*.8,(a?a.clientHeight:300)*.62)/m.s));return `<img class="px" style="width:${m.s*sc}px;height:${m.s*sc}px" src="monsters/${m.f}.png">`}
 function advHTML(){
  const w=eqW();
  if(!w)return `<div class="panel"><div class="ttl">모험</div><div class="empty">장착한 무기가 없어요<br>제작소에서 무기를 만들어 보세요</div></div>`;
- return `<div class="panel bt"><div class="row" style="border:0;padding:0 0 6px"><div class="grow"><div class="nm" id="bn"></div><div class="ds" id="bs"></div></div><div class="ds" style="margin-right:6px">자동 진행</div><div class="sw ${S.fauto?'on':''}" id="fauto"><i></i></div></div>
- <div class="arena"><div class="mon" id="mon"></div><div id="fx"></div></div>
- <div class="hl"><span>적</span><span id="mt"></span></div><div class="bar red"><i id="mh"></i></div>
- <div class="you"><div class="wp" id="wp">${wi(w)}</div><div class="grow"><div class="hl"><span>${w.n}</span><span id="pt"></span></div><div class="bar grn"><i id="ph"></i></div></div></div>
+ return `<div class="panel bt"><div class="row" style="border:0;padding:0 0 4px"><div class="grow"><div class="nm" id="bn"></div><div class="ds" id="bs"></div></div><div class="ds" style="margin-right:6px">자동 진행</div><div class="sw ${S.fauto?'on':''}" id="fauto"><i></i></div></div>
+ <div class="arena" id="arena"><div class="eh"><div class="hl"><span>적 HP</span><span id="mt"></span></div><div class="bar red"><i id="mh"></i></div></div><div class="mon" id="mon"></div><div id="fx"></div><div class="wp" id="wp">${wi(w)}</div></div>
+ <div class="hl"><span>${w.n} · 공격력 ${w.atk}</span><span id="pt"></span></div><div class="bar grn"><i id="ph"></i></div>
  <div class="blog" id="blog"></div><button class="btn wide" id="again" style="display:none">다시 도전</button></div>`}
 function newFight(){
  const w=eqW();if(!w||tab!=='adv'||win){F=null;return}
