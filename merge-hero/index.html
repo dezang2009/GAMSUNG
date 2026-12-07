@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>합성 영웅</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;background:#0b0b1a;color:#fff;font-family:"DotGothic16","Malgun Gothic",sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;
+ background:linear-gradient(#14142e,#0d0d20);background-image:conic-gradient(#15152f 25%,#1a1a38 0 50%,#15152f 0 75%,#1a1a38 0);background-size:32px 32px}
+.hdr{text-align:center;padding:10px 0 6px;border-bottom:2px solid #3b6ff0;background:#1c2150}
+.hdr small{font-size:11px;color:#9bb}
+.hdr h1{margin:0;font-size:26px;text-shadow:0 0 8px #6af,2px 2px 0 #123}
+.tabs{display:flex;gap:6px;padding:8px}
+.tab{flex:1;padding:9px 0;text-align:center;background:#222;border:2px solid #333;color:#999;font-weight:bold;cursor:pointer}
+.tab.on{background:#1d4fd8;border-color:#7ab0ff;color:#fff;box-shadow:0 0 8px #3b6ff0}
+.stat{display:flex;justify-content:space-between;padding:4px 12px;font-size:13px}
+.battle{margin:4px 8px;padding:8px;background:#12122a;border:2px solid #334;text-align:center}
+.mon{font-size:44px;line-height:1;transition:transform .08s}
+.mon.hit{transform:scale(.85) rotate(-8deg)}
+.hp{height:10px;background:#411;border:1px solid #000;margin-top:6px}
+.hp i{display:block;height:100%;background:linear-gradient(#f55,#c22);width:100%}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}
+.cell{aspect-ratio:1;background:#0008;border:2px solid #2a2a50;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.cell.sel{outline:3px solid #ff0;z-index:2}
+.cell.can{outline:3px dashed #5f5}
+.item{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1}
+.item b{font-size:10px;margin-top:2px;text-shadow:1px 1px 0 #000;font-weight:normal}
+.t0{background:#3a3a44;border-color:#888}.t1{background:#17356b;border-color:#5aa0ff}
+.t2{background:#6a1a5a;border-color:#ff5ad8}.t3{background:#7a5a00;border-color:#ffd23a;box-shadow:0 0 10px #fc0}
+.cell.t0,.cell.t1,.cell.t2,.cell.t3{border-width:2px}
+.btns{display:flex;gap:8px;padding:4px 8px 8px}
+button{font-family:inherit;font-size:15px;font-weight:bold;padding:12px;border:2px solid #fff3;color:#fff;cursor:pointer}
+#spawn{flex:2;background:#1d9b4a}#book{flex:1;background:#7a3fd0}#auto{flex:1;background:#555}
+#spawn:disabled{background:#444;color:#888}
+.msg{height:20px;text-align:center;font-size:13px;color:#ffd23a}
+#dex{position:fixed;inset:0;background:#0b0b1af0;display:none;flex-direction:column;align-items:center;overflow:auto;z-index:10}
+#dex.on{display:flex}
+#dexin{width:100%;max-width:480px}
+.row{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 8px;padding:8px;background:#0006}
+.rc{display:flex;flex-direction:column;align-items:center;width:84px;font-size:12px;text-align:center}
+.rc .ic{width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-size:34px;border:2px solid}
+.tag{margin-top:4px;padding:1px 8px;font-size:11px;font-weight:bold;color:#fff;background:#666}
+.tag.g1{background:#2a6fe0}.tag.g2{background:#e83fc0}.tag.g3{background:#d9a400}
+.op{font-size:22px;color:#fc6}
+.close{margin:12px;background:#a33}
+.unk{filter:brightness(0);opacity:.5}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="hdr"><small>아이템</small><h1>합성 영웅</h1></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="stat"><span>💰 <span id="gold"></span></span><span>⚔ 전투력 <span id="pow"></span></span><span>스테이지 <span id="stg"></span></span></div>
+ <div class="battle"><div class="mon" id="mon">👾</div><div class="hp"><i id="hp"></i></div></div>
+ <div class="msg" id="msg"></div>
+ <div class="board" id="board"></div>
+ <div class="btns"><button id="spawn"></button><button id="book">📖 도감</button><button id="auto">자동합성 OFF</button></div>
+</div>
+<div id="dex"><div id="dexin"></div></div>
+<script>
+const GN=['일반','희귀','영웅','전설'];
+// 직업별: 기본4 → 희귀4 → 영웅4 → 전설2
+const CLS=[
+ {n:'전사',m:['👹','🧟','🐗','🐉'],names:[
+  ['목검','불씨','황금조각','용알'],['철검','불꽃','황금덩이','새끼용'],
+  ['그레이트소드','플레임 소드','황금 용자상','드래곤'],['기적의 검','드래곤 파이어 소드']],
+  ic:[['🗡️','🔥','🪙','🥚'],['⚔️','🌋','🧱','🐲'],['🔱','🏮','🗿','🐉'],['🌟','☄️']]},
+ {n:'레인저',m:['🦇','🐺','🕷️','🦂'],names:[
+  ['나뭇가지','깃털','화살촉','독액'],['활','화살통','독침','독개구리'],
+  ['장궁','바람의 화살','맹독 단검','독룡'],['세계수의 활','독룡의 송곳니']],
+  ic:[['🌿','🪶','🔺','🧪'],['🏹','🎯','📍','🐸'],['🎋','🌪️','🗡️','🦎'],['🌳','🦷']]},
+ {n:'마법사',m:['👻','💀','🧌','🦑'],names:[
+  ['수정','마력','마법서','별조각'],['지팡이','마나석','주문서','유성'],
+  ['대마법 지팡이','마력의 구슬','금서','별의 파편'],['성자의 지팡이','우주의 서']],
+  ic:[['💎','🔮','📖','⭐'],['🪄','💠','📜','🌠'],['🧙','🔯','📕','🌌'],['👑','🪐']]},
+];
+// 아이템 생성: id = c*100+idx
+const ITEMS={},REC=[];
+CLS.forEach((c,ci)=>{
+ let k=0;const id=(t,i)=>ci*100+(t===0?i:t===1?4+i:t===2?8+i:12+i);
+ for(let t=0;t<4;t++)c.names[t].forEach((n,i)=>ITEMS[id(t,i)]={id:id(t,i),n,e:c.ic[t][i],t,c:ci});
+ for(let i=0;i<4;i++){REC.push([id(0,i),id(0,i),id(1,i)]);REC.push([id(1,i),id(1,i),id(2,i)]);}
+ REC.push([id(2,0),id(2,2),id(3,0)]);REC.push([id(2,1),id(2,3),id(3,1)]);
+});
+const POW=[1,4,18,90];
+const find=(a,b)=>{const r=REC.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));return r?r[2]:null};
+const S=JSON.parse(localStorage.mh||'null')||{gold:60,stage:1,board:Array(30).fill(null),spawned:0,found:{},auto:false,mhp:null};
+let tab=0,sel=null,mhp=S.mhp,maxhp=0;
+const $=id=>document.getElementById(id);
+const save=()=>{S.mhp=mhp;localStorage.mh=JSON.stringify(S)};
+const power=()=>S.board.reduce((s,i)=>s+(i!=null?POW[ITEMS[i].t]:0),0);
+const cost=()=>10+Math.floor(S.spawned/4)*2;
+const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',1800)};
+function found(i){S.found[i]=1}
+function newMon(){maxhp=Math.floor(40*Math.pow(1.32,S.stage-1));mhp=maxhp;
+ const m=CLS[S.stage%3].m;$('mon').textContent=S.stage%5===0?'👑':m[S.stage%4]}
+function render(){
+ $('tabs').innerHTML=CLS.map((c,i)=>`<div class="tab ${i===tab?'on':''}" data-t="${i}">${c.n}</div>`).join('');
+ $('gold').textContent=S.gold;$('pow').textContent=power();$('stg').textContent=S.stage;
+ $('spawn').textContent=`${CLS[tab].n} 소환 💰${cost()}`;$('spawn').disabled=S.gold<cost()||S.board.every(x=>x!=null);
+ $('auto').textContent='자동합성 '+(S.auto?'ON':'OFF');$('hp').style.width=Math.max(0,mhp/maxhp*100)+'%';
+ const sit=sel!=null?S.board[sel]:null;
+ $('board').innerHTML=S.board.map((id,i)=>{
+  const it=id!=null?ITEMS[id]:null;
+  const can=sit!=null&&i!==sel&&it&&find(sit,id)!=null;
+  return `<div class="cell ${it?'t'+it.t:''} ${i===sel?'sel':''} ${can?'can':''}" data-i="${i}">${it?`<div class="item">${it.e}<b>${it.n.length>5?it.n.slice(0,5)+'…':it.n}</b></div>`:''}</div>`}).join('');
+}
+function spawn(){
+ const c=cost();if(S.gold<c)return;const e=S.board.indexOf(null);if(e<0)return msg('보드가 가득 찼어요');
+ S.gold-=c;S.spawned++;const id=tab*100+Math.floor(Math.random()*4);S.board[e]=id;found(id);render();save()}
+function act(a,b){ // a→b
+ if(a===b||S.board[a]==null)return;
+ if(S.board[b]==null){S.board[b]=S.board[a];S.board[a]=null;return}
+ const r=find(S.board[a],S.board[b]);
+ if(r!=null){S.board[b]=r;S.board[a]=null;found(r);const it=ITEMS[r];msg(`✨ ${it.n} (${GN[it.t]}) 합성!`);if(it.t>=2)flash(b)}
+ else{const t=S.board[a];S.board[a]=S.board[b];S.board[b]=t}
+}
+function flash(i){const el=document.querySelector(`[data-i="${i}"]`);if(el)el.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],200)}
+// 입력: 탭 선택 + 드래그
+let drag=null;
+$('board').addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i;
+ drag={i,x:e.clientX,y:e.clientY,moved:false,g:null};
+});
+addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8&&S.board[drag.i]!=null){
+  drag.moved=true;const g=document.createElement('div');g.textContent=ITEMS[S.board[drag.i]].e;
+  g.style.cssText='position:fixed;font-size:44px;pointer-events:none;z-index:20;transform:translate(-50%,-50%)';
+  document.body.appendChild(g);drag.g=g}
+ if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}
+});
+addEventListener('pointerup',e=>{
+ if(!drag)return;const d=drag;drag=null;if(d.g)d.g.remove();
+ const t=document.elementFromPoint(e.clientX,e.clientY);const cell=t&&t.closest&&t.closest('.cell');
+ if(d.moved){if(cell)act(d.i,+cell.dataset.i);sel=null}
+ else{
+  if(sel==null){if(S.board[d.i]!=null)sel=d.i}
+  else if(sel===d.i)sel=null;
+  else{act(sel,d.i);sel=null}
+ }
+ render();save();
+});
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t!=null){tab=+t;render()}};
+$('spawn').onclick=spawn;
+$('auto').onclick=()=>{S.auto=!S.auto;render()};
+// 자동합성: 합성 가능한 쌍 하나 처리
+function autoMerge(){
+ const b=S.board;for(let i=0;i<30;i++)for(let j=i+1;j<30;j++){
+  if(b[i]!=null&&b[j]!=null){const r=find(b[i],b[j]);if(r!=null){b[j]=r;b[i]=null;found(r);return true}}}
+ return false}
+// 전투 틱
+setInterval(()=>{
+ if(S.auto)autoMerge();
+ const p=power();if(p>0){mhp-=p;const m=$('mon');m.classList.add('hit');setTimeout(()=>m.classList.remove('hit'),80)}
+ if(mhp<=0){const g=Math.floor(12*Math.pow(1.22,S.stage-1));S.gold+=g;msg(`처치! 💰+${g}`);S.stage++;newMon()}
+ render();save()},1000);
+// 도감
+function dex(c){
+ const slot=(id)=>{const it=ITEMS[id],ok=S.found[id];
+  return `<div class="rc"><div class="ic t${it.t} ${ok?'':'unk'}">${it.e}</div>${ok?it.n:'???'}<span class="tag g${it.t}">${GN[it.t]}</span></div>`};
+ const rows=REC.filter(r=>ITEMS[r[0]].c===c).map(r=>`<div class="row">${slot(r[0])}<span class="op">+</span>${slot(r[1])}<span class="op">▶</span>${slot(r[2])}</div>`).join('');
+ return rows}
+let dc=0;
+function openDex(){const h=CLS.map((c,i)=>`<div class="tab ${i===dc?'on':''}" data-d="${i}">${c.n}</div>`).join('');
+ $('dexin').innerHTML=`<div class="hdr"><small>아이템</small><h1>합성 도감</h1></div><div class="tabs">${h}</div>${dex(dc)}<div style="text-align:center"><button class="close" onclick="$('dex').classList.remove('on')">닫기</button></div>`;
+ $('dex').classList.add('on')}
+$('book').onclick=openDex;
+$('dexin').onclick=e=>{const d=e.target.dataset.d;if(d!=null){dc=+d;openDex()}};
+if(S.mhp==null||S.mhp<=0)newMon();else{maxhp=Math.floor(40*Math.pow(1.32,S.stage-1));mhp=S.mhp;newMon.keep=1}
+render();
+</script>
+</body>
+</html>
