@@ -1,0 +1,692 @@
+[
+  {
+    "no": 1,
+    "id": "MON_ERL_01",
+    "stage": "Early",
+    "tier": "T1",
+    "name_kr": "슬라임 코어",
+    "concept_kr": "기본 점액 코어 몬스터",
+    "pixel_spec_kr": "단일 캔버스·원형/물방울 실루엣·밝은 코어와 짙은 외곽선",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 2,
+    "id": "MON_ERL_02",
+    "stage": "Early",
+    "tier": "T1",
+    "name_kr": "스크랩 봇",
+    "concept_kr": "폐부품 소형 드론/로봇",
+    "pixel_spec_kr": "단일 캔버스·각진 동체·안테나/센서 픽셀",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 3,
+    "id": "MON_ERL_03",
+    "stage": "Early",
+    "tier": "T2",
+    "name_kr": "와이어 크롤러",
+    "concept_kr": "기어/케이블형 기어다니는 적",
+    "pixel_spec_kr": "단일 캔버스·다족 실루엣·톱니/관절 디테일",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 4,
+    "id": "MON_ERL_04",
+    "stage": "Early",
+    "tier": "T2",
+    "name_kr": "스태틱 위스프",
+    "concept_kr": "정전기 부유체",
+    "pixel_spec_kr": "단일 캔버스·부유 코어·스파크 픽셀",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 5,
+    "id": "MON_ERL_05",
+    "stage": "Early",
+    "tier": "T3",
+    "name_kr": "아이언 쉘",
+    "concept_kr": "단단한 껍질형 적",
+    "pixel_spec_kr": "단일 캔버스·반구/방패형 쉘·강한 하이라이트",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 6,
+    "id": "MON_ERL_06",
+    "stage": "Early",
+    "tier": "T3",
+    "name_kr": "블링크 호퍼",
+    "concept_kr": "도약형 소형 유닛",
+    "pixel_spec_kr": "단일 캔버스·탄성 다리·정면 시야 슬릿",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 7,
+    "id": "MON_ERL_07",
+    "stage": "Early",
+    "tier": "T4",
+    "name_kr": "코그 가디언",
+    "concept_kr": "톱니 방어형 몬스터",
+    "pixel_spec_kr": "단일 캔버스·톱니 링 외곽·중앙 코어",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 8,
+    "id": "MON_ERL_08",
+    "stage": "Early",
+    "tier": "T4",
+    "name_kr": "섀도우 미믹",
+    "concept_kr": "상자/단말기 위장형 적",
+    "pixel_spec_kr": "단일 캔버스·직사각 프레임·열린 틈과 눈/코어",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 9,
+    "id": "MON_ERL_09",
+    "stage": "Early",
+    "tier": "T5",
+    "name_kr": "볼트 스토커",
+    "concept_kr": "추격형 정찰 개체",
+    "pixel_spec_kr": "단일 캔버스·날렵한 실루엣·뾰족한 돌기",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 10,
+    "id": "MON_ERL_10",
+    "stage": "Early",
+    "tier": "T5",
+    "name_kr": "클레이 골렘",
+    "concept_kr": "초기 중형 골렘",
+    "pixel_spec_kr": "단일 캔버스·두꺼운 팔다리·단순 문양",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 11,
+    "id": "MON_MID_11",
+    "stage": "Mid",
+    "tier": "T4",
+    "name_kr": "오버타임 워커",
+    "concept_kr": "과로/야근 콘셉트 적",
+    "pixel_spec_kr": "단일 캔버스·정장/서류/모니터 실루엣·고대비 음영",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 12,
+    "id": "MON_MID_12",
+    "stage": "Mid",
+    "tier": "T5",
+    "name_kr": "컴플라이언스 드론",
+    "concept_kr": "규정/감시 드론",
+    "pixel_spec_kr": "단일 캔버스·원형 렌즈·기하학 날개/프레임",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 13,
+    "id": "MON_MID_13",
+    "stage": "Mid",
+    "tier": "T5",
+    "name_kr": "데드라인 헌터",
+    "concept_kr": "추격형 집행 유닛",
+    "pixel_spec_kr": "단일 캔버스·날카로운 각도·잔상/스피드 라인",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 14,
+    "id": "MON_MID_14",
+    "stage": "Mid",
+    "tier": "T6",
+    "name_kr": "블랙아웃 나이트",
+    "concept_kr": "어둠/정전 기사",
+    "pixel_spec_kr": "단일 캔버스·투구/망토 실루엣·순흑 몸체와 백색 엣지",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 15,
+    "id": "MON_MID_15",
+    "stage": "Mid",
+    "tier": "T6",
+    "name_kr": "매트릭스 스파이더",
+    "concept_kr": "회로망 거미형 적",
+    "pixel_spec_kr": "단일 캔버스·방사형 다리·중앙 코어 노드",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 16,
+    "id": "MON_MID_16",
+    "stage": "Mid",
+    "tier": "T7",
+    "name_kr": "스팸 임프",
+    "concept_kr": "분열/군집형 소형 적",
+    "pixel_spec_kr": "단일 캔버스·작고 밀집된 실루엣·다중 돌기",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 17,
+    "id": "MON_MID_17",
+    "stage": "Mid",
+    "tier": "T7",
+    "name_kr": "아머드 크러셔",
+    "concept_kr": "중장갑 돌격병",
+    "pixel_spec_kr": "단일 캔버스·두꺼운 어깨/흉갑·강한 흑백 대비",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 18,
+    "id": "MON_MID_18",
+    "stage": "Mid",
+    "tier": "T8",
+    "name_kr": "폴터가이스트 코어",
+    "concept_kr": "부유 영혼/데이터 유령",
+    "pixel_spec_kr": "단일 캔버스·흐릿한 하단·선명한 코어 코어/안광",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 19,
+    "id": "MON_MID_19",
+    "stage": "Mid",
+    "tier": "T8",
+    "name_kr": "바이러스 리퍼",
+    "concept_kr": "감염/절단형 적",
+    "pixel_spec_kr": "단일 캔버스·낫/블레이드 형태 팔·비대칭 실루엣",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 20,
+    "id": "MON_MID_20",
+    "stage": "Mid",
+    "tier": "T9",
+    "name_kr": "아이언 메이드",
+    "concept_kr": "철제 구속/방어 거대 유닛",
+    "pixel_spec_kr": "단일 캔버스·높은 수직 실루엣·금속 리벳/격자",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 21,
+    "id": "MON_LAT_21",
+    "stage": "Late",
+    "tier": "T7",
+    "name_kr": "디렉터 이그제큐티브",
+    "concept_kr": "고압적 부서장/관리자형 적",
+    "pixel_spec_kr": "단일 캔버스·권위적 실루엣·강한 명암과 짙은 외곽선",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 22,
+    "id": "MON_LAT_22",
+    "stage": "Late",
+    "tier": "T8",
+    "name_kr": "보이드 엠퍼러",
+    "concept_kr": "심연 군주형 적",
+    "pixel_spec_kr": "단일 캔버스·왕관/후광 실루엣·어두운 코어와 흰 엣지",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 23,
+    "id": "MON_LAT_23",
+    "stage": "Late",
+    "tier": "T8",
+    "name_kr": "오메가 센티널",
+    "concept_kr": "최상위 경비 병기",
+    "pixel_spec_kr": "단일 캔버스·대칭 중장갑·기하학 코어",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 24,
+    "id": "MON_LAT_24",
+    "stage": "Late",
+    "tier": "T9",
+    "name_kr": "레비아탄 코어",
+    "concept_kr": "거대 코어 괴수",
+    "pixel_spec_kr": "단일 캔버스·넓고 웅장한 실루엣·다중 코어 노드",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 25,
+    "id": "MON_LAT_25",
+    "stage": "Late",
+    "tier": "T9",
+    "name_kr": "아포칼립스 아키텍트",
+    "concept_kr": "파괴/설계자형 적",
+    "pixel_spec_kr": "단일 캔버스·정교한 기하학 구조·고대비 흑백",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 26,
+    "id": "MON_LAT_26",
+    "stage": "Late",
+    "tier": "T9",
+    "name_kr": "팬텀 세라프",
+    "concept_kr": "날개/후광형 상위 적",
+    "pixel_spec_kr": "단일 캔버스·대칭 날개 실루엣·부유 파편",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 27,
+    "id": "MON_LAT_27",
+    "stage": "Late",
+    "tier": "T10",
+    "name_kr": "이클립스 타이탄",
+    "concept_kr": "일식 거신",
+    "pixel_spec_kr": "단일 캔버스·초대형 실루엣·순흑 코어와 순백 테두리",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 28,
+    "id": "MON_LAT_28",
+    "stage": "Late",
+    "tier": "T10",
+    "name_kr": "싱귤래리티 비스트",
+    "concept_kr": "특이점 괴수",
+    "pixel_spec_kr": "단일 캔버스·소용돌이/코어 중심·강렬한 대비",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 29,
+    "id": "MON_LAT_29",
+    "stage": "Late",
+    "tier": "T10",
+    "name_kr": "어비스 소버린",
+    "concept_kr": "심연 지배자",
+    "pixel_spec_kr": "단일 캔버스·복합 실루엣·정교한 흑백 패턴",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  },
+  {
+    "no": 30,
+    "id": "MON_LAT_30",
+    "stage": "Late",
+    "tier": "T10",
+    "name_kr": "제니스 오버로드",
+    "concept_kr": "최종 보스",
+    "pixel_spec_kr": "단일 캔버스·압도적 실루엣·순백/순흑 최고 대비",
+    "canvas": {
+      "width": 96,
+      "height": 96,
+      "one_entity_per_image": true,
+      "facing": "front_three_quarter",
+      "palette": [
+        "#000000",
+        "#3A3A3A",
+        "#7A7A7A",
+        "#C8C8C8",
+        "#FFFFFF",
+        "TRANSPARENT"
+      ]
+    }
+  }
+]
