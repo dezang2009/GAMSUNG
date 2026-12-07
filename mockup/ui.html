@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif;color:#e9e6f5;overflow:hidden;
+background:radial-gradient(120% 60% at 50% 30%,#2a2252 0,#14122b 60%,#0b0a1a 100%);position:relative}
+.top{display:flex;gap:8px;padding:44px 14px 8px}
+.pill{flex:1;background:#1c1838cc;border:1px solid #3b3366;border-radius:20px;padding:6px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.pill i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.hero{text-align:center;margin-top:6px}
+.hero .n{font-size:40px;font-weight:800;letter-spacing:-1px;text-shadow:0 0 18px #8b6dff88}
+.hero .s{font-size:13px;color:#b7a9ff}
+.stage{height:250px;position:relative;display:flex;align-items:center;justify-content:center}
+.glow{position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(#7d5cff55,transparent 65%)}
+.bub{position:absolute;font-size:12px;font-weight:700;color:#ffd86b}
+.panel{position:absolute;left:0;right:0;bottom:0;height:400px;background:#17142fee;border-top:1px solid #3b3366;border-radius:26px 26px 0 0;padding:14px 14px 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:12px;background:#221d45;color:#8f84c9}
+.tab.on{background:linear-gradient(#4a3a9a,#33276f);color:#fff;border:1px solid #7d6bdc}
+.card{display:flex;align-items:center;gap:12px;border-radius:18px;padding:10px 12px;margin-bottom:9px;border:1px solid #ffffff22}
+.ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#ffffff30}
+.t{flex:1}.t b{font-size:15px}.t div{font-size:11.5px;opacity:.85;margin-top:2px}
+.btn{background:linear-gradient(#f3cf73,#c79a38);color:#3a2a05;font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:12px;text-align:center;min-width:78px;box-shadow:0 2px 0 #7a5b17}
+.btn.off{background:#3a3560;color:#8b84b8;box-shadow:none}
+.c1{background:linear-gradient(120deg,#6d4be0,#4b2fb0)}.c2{background:linear-gradient(120deg,#2fa3a3,#1f6f86)}
+.c3{background:linear-gradient(120deg,#d9667a,#a8405a)}.c4{background:linear-gradient(120deg,#d99a3c,#a8672a)}
+.nav{position:absolute;bottom:0;left:0;right:0;height:62px;background:#0d0b1f;display:flex;border-top:1px solid #2c2754}
+.nav div{flex:1;text-align:center;font-size:11px;padding-top:9px;color:#6f679f}.nav div.on{color:#ffd86b}.nav span{display:block;font-size:20px}
+</style></head><body>
+<div class="top"><div class="pill"><i style="background:#ffd86b"></i>금화 1.2K</div><div class="pill"><i style="background:#b98cff"></i>현자의 돌 0</div></div>
+<div class="hero"><div class="n">348.5K</div><div class="s">에센스 · 초당 +12.4K</div></div>
+<div class="stage"><div class="glow"></div>
+<span class="bub" style="left:90px;top:40px">+25</span><span class="bub" style="right:84px;top:70px">+25</span>
+<svg width="220" height="220" viewBox="0 0 220 220">
+<defs><radialGradient id="pot" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#5b5b78"/><stop offset=".6" stop-color="#2d2c45"/><stop offset="1" stop-color="#15142a"/></radialGradient>
+<linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ff9a"/><stop offset="1" stop-color="#37d37a"/></linearGradient></defs>
+<ellipse cx="110" cy="200" rx="80" ry="10" fill="#000" opacity=".4"/>
+<rect x="52" y="178" width="14" height="22" rx="5" fill="#15142a"/><rect x="154" y="178" width="14" height="22" rx="5" fill="#15142a"/>
+<path d="M30 100 C30 190 70 196 110 196 C150 196 190 190 190 100Z" fill="url(#pot)"/>
+<ellipse cx="110" cy="100" rx="82" ry="22" fill="#3a3956"/><ellipse cx="110" cy="102" rx="70" ry="16" fill="url(#liq)"/>
+<circle cx="84" cy="94" r="7" fill="#d8ffc5" opacity=".8"/><circle cx="130" cy="88" r="10" fill="#d8ffc5" opacity=".7"/><circle cx="108" cy="72" r="6" fill="#d8ffc5" opacity=".6"/><circle cx="150" cy="66" r="4" fill="#d8ffc5" opacity=".5"/>
+<ellipse cx="70" cy="140" rx="12" ry="30" fill="#fff" opacity=".12" transform="rotate(15 70 140)"/>
+<path d="M62 150 L158 150" stroke="#f3cf73" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="150" r="10" fill="#f3cf73"/><text x="110" y="155" font-size="12" text-anchor="middle" fill="#3a2a05" font-weight="800">⚗</text>
+</svg></div>
+<div class="panel">
+<div class="tabs"><div class="tab on">조수</div><div class="tab">강화</div><div class="tab">연구</div></div>
+<div class="card c1"><div class="ic">🧪</div><div class="t"><b>견습생 <small>Lv.12</small></b><div>초당 +1.2K 에센스</div></div><div class="btn">구매<br>4.8K</div></div>
+<div class="card c2"><div class="ic">🔮</div><div class="t"><b>연금술사 <small>Lv.5</small></b><div>초당 +6.0K 에센스</div></div><div class="btn">구매<br>52K</div></div>
+<div class="card c3"><div class="ic">🗿</div><div class="t"><b>골렘 <small>Lv.1</small></b><div>초당 +5.2K 에센스</div></div><div class="btn off">구매<br>640K</div></div>
+<div class="card c4"><div class="ic">🐉</div><div class="t"><b>드래곤 연구원 <small>잠김</small></b><div>골렘 Lv.5 필요</div></div><div class="btn off">🔒</div></div>
+</div>
+<div class="nav"><div class="on"><span>⚗</span>제작</div><div><span>📜</span>도감</div><div><span>🏆</span>업적</div><div><span>⚙</span>설정</div></div>
+</body></html>
