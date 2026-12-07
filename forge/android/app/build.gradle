@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.gamsung.game'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.gamsung.game'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    sourceSets { main { assets.srcDirs = ['../../www'] } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+}

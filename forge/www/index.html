@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>GAMSUNG</title>
+<style>
+@font-face{font-family:Paperlogy;font-weight:400;src:url(fonts/Paperlogy-4Regular.woff2)}
+@font-face{font-family:Paperlogy;font-weight:500;src:url(fonts/Paperlogy-5Medium.woff2)}
+@font-face{font-family:Paperlogy;font-weight:700;src:url(fonts/Paperlogy-7Bold.woff2)}
+@font-face{font-family:Paperlogy;font-weight:800;src:url(fonts/Paperlogy-8ExtraBold.woff2)}
+:root{--pu:#6b5287;--pu2:#ece6f4;--tx:#1d1d2b;--sub:#8b8b99;--ln:#e6e6ec;--gr:#3f7a55;--bd:#dcdce4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#e9eef3;font-family:Paperlogy,sans-serif;color:var(--tx);font-weight:500}
+#app{position:relative;max-width:480px;margin:0 auto;height:100%;overflow:hidden;display:flex;flex-direction:column;
+ background:#f3f6f9 url(bg.png) center top/cover no-repeat;padding-top:var(--st,0px)}
+svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}
+.logo{font-size:30px;font-weight:800;letter-spacing:-1px}.logo span{color:var(--pu)}
+.rb{width:44px;height:44px;border-radius:50%;background:#fffd;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0001}
+.pills{display:flex;gap:5px;padding:6px 14px;overflow-x:auto;scrollbar-width:none}
+.pill{display:flex;align-items:center;gap:3px;background:#fffd;border:1px solid var(--ln);border-radius:20px;padding:4px 8px 4px 5px;font-size:13px;font-weight:700;flex:none}
+.pill img{width:20px;height:20px;image-rendering:pixelated}
+main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 14px 108px;min-height:0}
+.card{background:#fffe;backdrop-filter:blur(6px);border-radius:28px;border:1px solid #fff;box-shadow:0 6px 24px #3a4a6a1a;padding:18px 20px}
+.panel{background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-radius:28px;border:1px solid #fff;box-shadow:0 6px 24px #3a4a6a22;padding:18px 16px;max-height:62%;overflow-y:auto}
+.ttl{font-size:20px;font-weight:800;margin:0 0 4px}.sub{font-size:13px;color:var(--sub);margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.row:first-of-type{border-top:0}
+.ico{width:54px;height:54px;border-radius:16px;background:#f2f2f6;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:none}
+.ico img{width:40px;height:40px;image-rendering:pixelated}
+.g0{border-color:#b9b9c4}.g1{border-color:#6a9cf0;background:#eaf1ff}.g2{border-color:#d86ad0;background:#fbeafa}.g3{border-color:#e8b020;background:#fff5d8}
+.grow{flex:1;min-width:0}.nm{font-weight:800;font-size:16px}.ds{font-size:12.5px;color:var(--sub);margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.t0{background:#9b9ba8}.t1{background:#3d78e0}.t2{background:#d044c0}.t3{background:#d9a000}
+.btn{border:0;background:var(--pu);color:#fff;font-family:inherit;font-weight:800;font-size:14px;border-radius:14px;padding:10px 16px;white-space:nowrap}
+.btn:disabled{background:#d6d6de;color:#fff}.btn.ghost{background:var(--pu2);color:var(--pu)}
+.bar{height:8px;background:#ececf2;border-radius:6px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pu);border-radius:6px}
+.need{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.n{font-size:12px;display:flex;align-items:center;gap:2px;background:#f3f3f7;border-radius:8px;padding:2px 7px 2px 3px;font-weight:700}.n img{width:18px;height:18px;image-rendering:pixelated}
+.n.no{color:#b04a4a;background:#fbeeee}
+.seg{display:flex;background:#eee;border-radius:14px;padding:3px;margin-bottom:8px}
+.seg div{flex:1;text-align:center;padding:8px;border-radius:11px;font-size:14px;font-weight:700;color:var(--sub)}.seg .on{background:#fff;color:var(--pu);box-shadow:0 1px 4px #0002}
+nav{position:absolute;left:14px;right:14px;bottom:calc(16px + var(--sb,0px));height:78px;background:#fffffa;border-radius:30px;border:1px solid #fff;box-shadow:0 8px 28px #2a2a4a30;display:flex;align-items:center;justify-content:space-around}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#74748a;padding:8px 12px;border-radius:20px}
+.tab.on{background:var(--pu2);color:var(--pu)}
+.mid{width:62px;height:62px;border-radius:50%;background:var(--pu);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-28px;box-shadow:0 8px 18px #6b528766;border:4px solid #fff}
+.mid.on{outline:3px solid var(--pu2)}.mid svg{width:28px;height:28px}
+.big{display:flex;align-items:center;gap:16px}.big .ico{width:84px;height:84px;border-radius:22px}.big .ico img{width:64px;height:64px}
+.atk{font-size:34px;font-weight:800;letter-spacing:-1px}
+.empty{text-align:center;color:var(--sub);padding:34px 0;font-size:14px}
+#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#1d1d2bdd;color:#fff;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;display:flex;gap:6px;align-items:center}
+#toast.on{opacity:1}#toast img{width:20px;height:20px;image-rendering:pixelated}
+.sw{width:46px;height:28px;border-radius:14px;background:#d6d6de;position:relative;flex:none}.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--pu)}.sw.on i{left:21px}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><div class="logo">GAM<span>SUNG</span></div><div class="rb" id="gear"></div></header>
+ <div class="pills" id="pills"></div>
+ <main id="view"></main>
+ <nav id="nav"></nav>
+ <div id="toast"></div>
+</div>
+<script>
+const T={
+log:`..oooooooooo..|.oabbbbbbbbao.|oaaaaaaaaaaaao|occaaaaaaaacco|ocooaaaaaaoco|.oooooooooo..`,
+rock:`...oooo...|..obbaao..|.obbaaaao.|obbaaaaaao|oabaaaacao|oaaaaaaaao|.oooooooo.`,
+hide:`.ooo..ooo.|oaabooabao|oaaaaaaaao|.oaaaaaao.|oaaacaaaao|oaaaaaaaao|.oaaoaaao.|..oo..oo..`,
+sword:`...oo...|..obbo..|..oabo..|..oabo..|..oabo..|..oabo..|..oabo..|..oabo..|.ooaaoo.|occooocc|.ooddoo.|...odo..|...odo..|...occo..`,
+big:`....oo....|...obbo...|...obao...|...obao...|...obao...|...obao...|...obao...|...obao...|...obao...|.oooaaooo.|oaccbbccao|.ooooddooo|....odo...|....odo...|...occco..`,
+flame:`...oo...|..oaao..|..oaabo.|.oaabbo.|.oabbco.|oaabbcco|oaabccco|oaabccco|.oaaccoo.|..oaaoo.|...oo...`,
+bar:`...oooooooo|..obbbbbbao|.obbaaaaaao|oooooooooo.|oaaaaaaaao.|oaaaaaaaoo.|oooooooooo.`,
+coin:`..oooooo..|.obbbaaao.|oabbaaaaao|oabaaaaaao|oaaaaacaao|.oaaaaaoo.|..oooooo..`,
+egg:`...oooo...|..obbaao..|.obbaaaao.|.obaacaao.|oabaaaaaao|oabaaccaao|oaaaaaaaao|.oaaaaaao.|..oaaaao..|...oooo...`,
+dragon:`.o........o.|.oo.oooo.oo.|..ooaaaaoo..|.oabbaabbao.|.oaweaaweao.|.oaaaaaaaao.|..oaaccaao..|..oaaaaaao..|...oooooo...`,
+statue:`..oooooo..|..oabbao..|..oaaaao..|...oaao...|.ooaaaaoo.|oaabbbbaao|oaabaabaao|.oaaaaaao.|.oaaaaaao.|oooooooooo`,
+bow:`oo.......|oabo.....|.oabo..c.|..oabo.c.|...oabo.c|...oabo.c|...oabo.c|..oabo.c.|.oabo..c.|oabo.....|oo.......`,
+arrow:`...oo...|..obbo..|.obbaao.|oooaaooo|...oao..|...oao..|...odo..|...odo..|..occo..|.occcco.`,
+feather:`.......oo.|......obbo|.....obbao|....obbaao|...obbaao.|..obbaao..|.obbaao...|obbaoo....|oaoo......|ooo.......`,
+gem:`...oo...|..obbo..|.obbaao.|obbaaaao|obaaaaao|.oaaaao.|..oaao..|...oo...`,
+orb:`..oooooo..|.obbbaaao.|obbwaaaaao|obwaaaaaao|oaaaaaaaco|oaaaaaacco|.oaaaaccoo|..oooooo..|...oddo...`,
+book:`.oooooooo.|oaaaabbbao|oaccccbbao|oaccccbbao|oaaaaabbao|oaaaaabbao|oaaaaabbao|owwwwwwwwo|.oooooooo.`,
+staff:`..oooo..|.oabbao.|.obwaao.|.oaaaco.|..oooo..|...odo..|...odo..|...odo..|...odo..|...odo..|..oddo..`,
+star:`.....oo.....|....obbo....|....oabo....|ooooaabaoooo|obbbaaaaabbo|.oabaaaaabo.|..oaaaaaao..|..oaaoaaao..|.oaaoo.oaao.|.ooo....ooo.`,
+potion:`...oo...|...ow...|..oooo..|..oaao..|.oabbao.|oabbaaao|oaccccao|oaccccao|.oaaaao.|..oooo..`,
+tip:`...oo...|..obbo..|..oabo..|.obaabo.|.oaaaao.|oaaaaaao|oooooooo|...odo..|...odo..`,
+scroll:`.oooooooo.|oaabbbbaao|.oawwwwao.|.oawcwwao.|.oawwcwao.|.oawwwwao.|oaabbbbaao|.oooooooo.`,
+comet:`.....oooo.|....obbaao|...obbaaao|..ooaaaaoo|.oc.oaaoo.|oc...oo...|c.........`,
+slime:`...oooooo...|..oabbaaao..|.oabaaaaaao.|oaaaaaaaaaao|oaaeeaaeeaao|oaaeeaaeeaao|oaaaaaaaaaao|oaaacccaaaao|.oaaaaaaaao.|..oooooooo..`,
+bat:`o..........o|oo...oo...oo|ooo.oaao.ooo|oaooaaaaooao|oaaoaweaoaao|oaaaaaaaaaao|.oaaoaaoaao.|..oo.oo.oo..`,
+skull:`..oooooo..|.owwwwwwo.|owwwwwwwwo|oweewweewo|oweewweewo|owwwooowwo|.owwwwwwo.|..owowo..|..oooooo..`,
+ghost:`..oooooo..|.obbbbbbo.|obbaaaaaao|obaeaaeaao|oaaaaaaaao|oaaaccaaao|oaaaaaaaao|oaoaaoaoao|.o.oo.o.o.`
+};
+const P={
+ wood:{a:'#a8743a',b:'#d8a460',c:'#6a4420',d:'#6a4420'},
+ steel:{a:'#7f8fb8',b:'#dfe8ff',c:'#4a63d8',d:'#7a4a22'},
+ blue:{a:'#4a7af0',b:'#bcd4ff',c:'#1a3fb0',d:'#7a4a22'},
+ gold:{a:'#f0b020',b:'#fff2a0',c:'#c87810',d:'#7a4a22'},
+ fire:{a:'#ff8a1a',b:'#ffd23a',c:'#e02a1a',d:'#7a4a22'},
+ red:{a:'#e0302a',b:'#ff9a7a',c:'#8a1010',d:'#5a2a1a'},
+ vio:{a:'#8a7af0',b:'#c4baff',c:'#5a4ac8',d:'#6a3a88'},
+ green:{a:'#4fb04f',b:'#a8f098',c:'#2a7a3a',d:'#6a4420'},
+ pur:{a:'#a040e0',b:'#e0a0ff',c:'#6a20a8',d:'#5a3a22'},
+ white:{a:'#e8e8f0',b:'#ffffff',c:'#a0a8c0',d:'#707080'},
+ cyan:{a:'#3ab8e8',b:'#b0f0ff',c:'#1a6aa8',d:'#7a4a22'},
+ dark:{a:'#40306a',b:'#8a70d8',c:'#f0c030',d:'#2a2040'}
+};
+const _ic={};
+function spr(tpl,pal){const k=tpl+pal;if(_ic[k])return _ic[k];
+ const rows=T[tpl].split('|'),w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+ const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+ const ox=Math.floor((16-w)/2),oy=Math.floor((16-h)/2),p=P[pal];
+ const col={o:'#14141f',w:'#fff',e:'#111',a:p.a,b:p.b,c:p.c,d:p.d};
+ rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(col[ch]){x.fillStyle=col[ch];x.fillRect(ox+i,oy+j,1,1)}}));
+ return _ic[k]=c.toDataURL();}
+
+const ICON={
+ home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ map:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ hammer:'<path d="M14 4l6 6-3 1-2-2-8 8-3-3 8-8-2-2z"/><path d="M3 21h8"/>',
+ up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V8M8 11.5l4-4 4 4"/>',
+ gem:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11 5-11-2-5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+};
+const svg=n=>`<svg class="ic" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+const GN=['일반','희귀','영웅','전설'];
+const MAT={wood:{n:'나무',s:['log','wood']},hide:{n:'가죽',s:['hide','wood']},ore:{n:'철광석',s:['rock','steel']},crystal:{n:'수정',s:['gem','cyan']},stardust:{n:'별가루',s:['star','gold']}};
+const WP=[
+ {id:'w1',n:'나무 검',g:0,atk:5,s:['sword','wood'],need:{wood:3}},
+ {id:'w2',n:'사냥꾼의 활',g:0,atk:9,s:['bow','wood'],need:{wood:4,hide:3}},
+ {id:'w3',n:'철 검',g:1,atk:14,s:['sword','steel'],need:{ore:4,wood:2},gold:50},
+ {id:'w4',n:'마법 지팡이',g:1,atk:18,s:['staff','pur'],need:{wood:3,crystal:3},gold:80},
+ {id:'w5',n:'강철 대검',g:2,atk:32,s:['big','blue'],need:{ore:10,hide:4},gold:200},
+ {id:'w6',n:'수정 장궁',g:2,atk:40,s:['bow','cyan'],need:{crystal:8,wood:6,hide:4},gold:300},
+ {id:'w7',n:'별빛 지팡이',g:3,atk:70,s:['staff','gold'],need:{crystal:8,stardust:5,wood:5},gold:600},
+ {id:'w8',n:'별의 검',g:3,atk:95,s:['big','gold'],need:{ore:12,crystal:10,stardust:8},gold:1000}];
+const ZN=[
+ {n:'속삭이는 숲',t:3,d:[['wood',2,4],['hide',0,2]],gold:[5,12]},
+ {n:'버려진 광산',t:5,d:[['ore',2,4],['crystal',0,1]],gold:[10,25]},
+ {n:'수정 동굴',t:8,d:[['crystal',2,4],['ore',1,2]],gold:[20,50]},
+ {n:'별빛 폐허',t:12,d:[['stardust',1,2],['crystal',1,3]],gold:[40,100]}];
+const GOLD=spr('coin','gold');
+const im=(s,c='')=>`<img class="${c}" src="${spr(s[0],s[1])}">`;
+const W=id=>WP.find(w=>w.id===id);
+const def={gold:100,mat:{},inv:[],eq:null,exp:null,auto:false};
+let S=Object.assign({},def,JSON.parse(localStorage.gamsung||'{}'));
+let tab='home',seg='craft';
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.gamsung=JSON.stringify(S);
+const have=k=>S.mat[k]||0;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+const eqW=()=>S.eq!=null&&S.inv[S.eq]?W(S.inv[S.eq]):null;
+function pills(){
+ $('pills').innerHTML=`<div class="pill"><img src="${GOLD}">${S.gold.toLocaleString()}</div>`+
+  Object.keys(MAT).map(k=>`<div class="pill">${im(MAT[k].s)}${have(k)}</div>`).join('');}
+function nav(){
+ const t=(k,l,i)=>`<div class="tab ${tab===k?'on':''}" data-k="${k}">${svg(i)}${l}</div>`;
+ $('nav').innerHTML=t('home','홈','home')+t('adv','모험','map')+`<div class="mid ${tab==='craft'?'on':''}" data-k="craft">${svg('hammer')}</div>`+t('enh','강화','up')+t('pot','잠재능력','gem');}
+function view(){
+ pills();nav();let h='';
+ if(tab==='home'){const w=eqW();
+  h=`<div class="card">${w?`<div class="big"><div class="ico g${w.g}">${im(w.s)}</div><div><div class="nm" style="font-size:20px">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">장착 중인 무기</div><div class="atk">${w.atk}<span style="font-size:14px;color:var(--sub);font-weight:700"> 공격력</span></div></div></div>`
+  :`<div class="empty" style="padding:14px 0">장착한 무기가 없어요<br>모험에서 재료를 모아 합성해 보세요</div>`}</div>`;}
+ else if(tab==='adv'){
+  h=`<div class="panel"><div class="row" style="border:0;padding-top:0"><div class="grow"><div class="ttl">모험</div><div class="sub" style="margin:0">재료와 골드를 얻어요</div></div><div class="ds" style="margin-right:6px">자동 반복</div><div class="sw ${S.auto?'on':''}" id="auto"><i></i></div></div>`+
+  ZN.map((z,i)=>`<div class="row"><div class="grow"><div class="nm">${z.n}</div><div class="need">${z.d.map(d=>`<span class="n">${im(MAT[d[0]].s)}${MAT[d[0]].n}</span>`).join('')}<span class="n"><img src="${GOLD}">골드</span></div><div class="bar"><i id="b${i}"></i></div></div><button class="btn" data-z="${i}" id="z${i}">${S.exp&&S.exp.z===i?'진행 중':z.t+'초 탐험'}</button></div>`).join('')+`</div>`;}
+ else if(tab==='craft'){
+  h=`<div class="panel"><div class="seg"><div data-s="craft" class="${seg==='craft'?'on':''}">제작</div><div data-s="inv" class="${seg==='inv'?'on':''}">보관함 ${S.inv.length}</div></div>`;
+  if(seg==='craft')h+=WP.map(w=>{const ok=Object.entries(w.need).every(([k,v])=>have(k)>=v)&&S.gold>=(w.gold||0);
+   return `<div class="row"><div class="ico g${w.g}">${im(w.s)}</div><div class="grow"><div class="nm">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">공격력 ${w.atk}</div><div class="need">${Object.entries(w.need).map(([k,v])=>`<span class="n ${have(k)>=v?'':'no'}">${im(MAT[k].s)}${have(k)}/${v}</span>`).join('')}${w.gold?`<span class="n ${S.gold>=w.gold?'':'no'}"><img src="${GOLD}">${w.gold}</span>`:''}</div></div><button class="btn" data-c="${w.id}" ${ok?'':'disabled'}>제작</button></div>`}).join('');
+  else h+=S.inv.length?S.inv.map((id,i)=>{const w=W(id);return `<div class="row"><div class="ico g${w.g}">${im(w.s)}</div><div class="grow"><div class="nm">${w.n}<span class="tag t${w.g}">${GN[w.g]}</span></div><div class="ds">공격력 ${w.atk}</div></div><button class="btn ${S.eq===i?'ghost':''}" data-e="${i}">${S.eq===i?'장착 중':'장착'}</button></div>`}).join(''):`<div class="empty">보관함이 비었어요</div>`;
+  h+='</div>';}
+ else h=`<div class="panel"><div class="ttl">${tab==='enh'?'강화':'잠재능력'}</div><div class="sub">${tab==='enh'?'무기를 강화해 능력치를 올려요':'펜던트로 잠재능력을 개방해요'}</div><div class="empty">준비 중입니다<br>다음 업데이트에서 만나요</div></div>`;
+ $('view').innerHTML=h;tick();}
+function tick(){
+ const e=S.exp;
+ ZN.forEach((z,i)=>{const b=$('b'+i);if(b)b.style.width=(e&&e.z===i?Math.min(100,(1-(e.end-Date.now())/(z.t*1000))*100):0)+'%'});
+ if(e&&Date.now()>=e.end){finish();}
+}
+function finish(){
+ const z=ZN[S.exp.z];const g=rnd(...z.gold);S.gold+=g;let t=`<img src="${GOLD}">+${g}`;
+ z.d.forEach(d=>{const n=rnd(d[1],d[2]);if(n){S.mat[d[0]]=have(d[0])+n;t+=` ${im(MAT[d[0]].s)}+${n}`}});
+ const zi=S.exp.z;S.exp=S.auto?{z:zi,end:Date.now()+ZN[zi].t*1000}:null;
+ toast(t);save();view();}
+document.addEventListener('click',e=>{
+ const q=s=>e.target.closest(s);let c;
+ if(c=q('[data-k]')){tab=c.dataset.k;view()}
+ else if(q('#gear')){if(confirm('데이터를 모두 초기화할까요?')){localStorage.removeItem('gamsung');S=Object.assign({},def,{mat:{},inv:[]});view()}}
+ else if(c=q('[data-z]')){const z=+c.dataset.z;if(!S.exp){S.exp={z,end:Date.now()+ZN[z].t*1000};save();view()}else toast('이미 탐험 중이에요')}
+ else if(q('#auto')){S.auto=!S.auto;save();view()}
+ else if(c=q('[data-s]')){seg=c.dataset.s;view()}
+ else if(c=q('[data-c]')){const w=W(c.dataset.c);Object.entries(w.need).forEach(([k,v])=>S.mat[k]-=v);S.gold-=w.gold||0;S.inv.push(w.id);if(S.eq==null)S.eq=S.inv.length-1;toast(`${im(w.s)}${w.n} 제작 완료!`);save();view()}
+ else if(c=q('[data-e]')){S.eq=+c.dataset.e;save();view()}
+});
+$('gear').innerHTML=svg('gear');
+setInterval(tick,200);view();
+</script>
+</body>
+</html>
