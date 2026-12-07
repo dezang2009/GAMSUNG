@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>연금술 연구소</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="app">
+  <header>
+    <div class="lvpill"><div class="av"><span class="i">science</span></div>
+      <div class="lvtxt"><b id="lvl">Lv.1</b><small id="ltitle">초보 연금술사</small>
+        <div class="xp"><div id="xpbar"></div></div></div><span class="xpn" id="xpn">0 / 100</span></div>
+    <button class="round" id="btnSet" aria-label="설정"><span class="i">settings</span></button>
+  </header>
+
+  <main>
+    <div class="stage" id="stage">
+      <div class="hero" id="hero"></div>
+      <button class="ring" id="tap"><span class="i">auto_awesome</span><b>연금술 시작</b><small>터치하여 마나를 모으세요</small></button>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="gem"><span class="i">diamond</span></div><div><small>마나 보유량</small><b id="mana">0</b><em id="cps">+0 / sec</em></div></div>
+      <div class="card"><div class="gem gold"><span class="i">touch_app</span></div><div><small>탭당 획득</small><b id="tapv">1</b><em id="mult">배율 x1.0</em></div></div>
+    </div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+<div id="fx"></div>
+<div id="sheet" class="sheet hidden"><div class="box" id="sheetbox"></div></div>
+<script src="game.js"></script>
+</body></html>

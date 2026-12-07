@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">연금술 연구소</string>
+    <string name="title_activity_main">연금술 연구소</string>
+    <string name="package_name">com.gamsung.alchemy</string>
+    <string name="custom_url_scheme">com.gamsung.alchemy</string>
+</resources>
